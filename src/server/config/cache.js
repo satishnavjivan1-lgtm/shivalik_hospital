@@ -1,13 +1,21 @@
 const NodeCache = require('node-cache');
 
-const store = new NodeCache({ stdTTL: 300, checkperiod: 60, useClones: false });
+const globalForCache = globalThis;
 
-const cacheStats = {
-  hits: 0,
-  misses: 0,
-  invalidations: 0,
-  lastClearedAt: null,
-};
+const store =
+  globalForCache.__shivalikCacheStore ||
+  new NodeCache({ stdTTL: 300, checkperiod: 60, useClones: false });
+
+const cacheStats =
+  globalForCache.__shivalikCacheStats || {
+    hits: 0,
+    misses: 0,
+    invalidations: 0,
+    lastClearedAt: null,
+  };
+
+globalForCache.__shivalikCacheStore = store;
+globalForCache.__shivalikCacheStats = cacheStats;
 
 function get(key) {
   const val = store.get(key);

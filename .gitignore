@@ -5,6 +5,6 @@ node_modules/
 .env.local
 .env*.local
 *.log
+*.tsbuildinfo
+next-env.d.ts
 opning photos/
-backend/uploads/*
-!backend/uploads/.gitkeep
