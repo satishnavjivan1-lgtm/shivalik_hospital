@@ -1,0 +1,35 @@
+{
+  "hospitalName": "શિવાલિક હોસ્પિટલ, જામખંભાળિયા",
+  "tagline": "આઈ.સી.યુ. અને ટ્રોમા સેન્ટર — જનરલ, લેપ્રોસ્કોપિક અને એન્ડોસ્કોપિક સર્જરી",
+  "open24x7": "૨૪ કલાક ઈમરજન્સી સેવા ચાલુ",
+  "emergencyCall": "તાત્કાલિક ફોન: 079840 60653",
+  "ayushmanBadge": "આયુષ્માન ભારત (PMJAY-MA) હેઠળ મફત ઓપરેશન ઉપલબ્ધ",
+  "nav": {
+    "home": "હોમ",
+    "departments": "વિભાગો",
+    "doctors": "ડૉક્ટર્સ",
+    "facilities": "સુવિધાઓ",
+    "schedule": "વાર મુજબ શેડ્યૂલ",
+    "statistics": "આંકડા",
+    "ayushman": "આયુષ્માન",
+    "bookCase": "ઓનલાઇન કેસ",
+    "familyFront": "ફેમિલી ફ્રન્ટ",
+    "notices": "જાહેરાતો",
+    "contact": "સંપર્ક",
+    "admin": "સ્ટાફ લૉગિન"
+  },
+  "stats": {
+    "operations": "સફળતાપૂર્વક થયેલાં ઑપરેશનો",
+    "dailyMedicine": "દૈનિક દવા લેનાર દર્દીઓ",
+    "totalMedicine": "કુલ દવા વિતરણ લાભાર્થી",
+    "totalOpd": "કુલ OPD તપાસ"
+  },
+  "common": {
+    "bookCaseCta": "ઓનલાઇન કેસ નોંધાવો",
+    "emergencyCta": "૨૪x૭ ઈમરજન્સી",
+    "onDuty": "હાજર (On Duty)",
+    "onLeave": "રજા પર (On Leave)",
+    "viewAll": "બધું જુઓ",
+    "callNow": "ફોન કરો"
+  }
+}

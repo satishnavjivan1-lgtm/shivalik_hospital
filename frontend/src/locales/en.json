@@ -1,0 +1,35 @@
+{
+  "hospitalName": "Shivalik Hospital, Jamkhambhaliya",
+  "tagline": "ICU & Trauma Center — General, Laparoscopic & Endoscopic Surgery",
+  "open24x7": "Open 24 Hours Emergency Care",
+  "emergencyCall": "24x7 Helpline: 079840 60653",
+  "ayushmanBadge": "Free Laser & Laparoscopic Surgery under Ayushman Bharat (PMJAY-MA)",
+  "nav": {
+    "home": "Home",
+    "departments": "Departments",
+    "doctors": "Doctors",
+    "facilities": "Facilities",
+    "schedule": "Schedule",
+    "statistics": "Statistics",
+    "ayushman": "Ayushman",
+    "bookCase": "Online Case",
+    "familyFront": "Family Front",
+    "notices": "Notices",
+    "contact": "Contact",
+    "admin": "Staff Login"
+  },
+  "stats": {
+    "operations": "Successful Operations",
+    "dailyMedicine": "Daily Medicine Recipients",
+    "totalMedicine": "Total Medicine Recipients",
+    "totalOpd": "Total OPD Visits"
+  },
+  "common": {
+    "bookCaseCta": "Book Online Case",
+    "emergencyCta": "24x7 Emergency",
+    "onDuty": "On Duty",
+    "onLeave": "On Leave",
+    "viewAll": "View All",
+    "callNow": "Call Now"
+  }
+}
