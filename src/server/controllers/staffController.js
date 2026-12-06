@@ -2,9 +2,9 @@ const prisma = require('../config/db');
 const { z } = require('zod');
 
 const staffSchema = z.object({
-  name: z.string().min(2),
+  name: z.string().trim().min(2),
   role: z.enum(['DOCTOR', 'NURSE', 'PHARMACIST', 'RECEPTION', 'WARD_BOY', 'CLEANING', 'ACCOUNTANT']).default('NURSE'),
-  phone: z.string().min(8),
+  phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
   monthlySalary: z.coerce.number().min(0),
   advanceTaken: z.coerce.number().min(0).default(0),
   bankUpiDetails: z.string().optional().default(''),

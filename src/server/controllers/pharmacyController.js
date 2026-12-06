@@ -67,7 +67,12 @@ exports.deleteMedicine = async (req, res, next) => {
 const saleSchema = z.object({
   caseId: z.coerce.number().int().optional().nullable(),
   patientName: z.string().min(2),
-  phone: z.string().optional().default(''),
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((v) => v === '' || /^[6-9]\d{9}$/.test(v), 'Enter a valid 10-digit mobile number'),
   paymentMode: z.enum(['CASH', 'UPI', 'CARD', 'BANK', 'PMJAY', 'OTHER']).default('CASH'),
   items: z.array(z.object({
     medicineId: z.coerce.number().int(),

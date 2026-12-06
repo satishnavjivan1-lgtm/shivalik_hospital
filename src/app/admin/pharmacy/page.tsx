@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useToast } from '@/lib/toast';
+import { sanitizePhoneInput, isValidIndianPhone } from '@/lib/validation';
 import { Pill, Plus, ShoppingCart } from 'lucide-react';
 
 export default function AdminPharmacyPage() {
@@ -31,6 +32,14 @@ export default function AdminPharmacyPage() {
   async function createSale(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
+    if (!saleForm.patientName.trim()) {
+      toast.error('Patient Name Required', 'Enter patient name before generating bill.');
+      return;
+    }
+    if (saleForm.phone && !isValidIndianPhone(saleForm.phone)) {
+      toast.error('Invalid Mobile Number', 'Enter 10-digit mobile number or leave it blank.');
+      return;
+    }
     if (!saleForm.medicineId) {
       toast.error('Select Medicine', 'Please choose a medicine before generating bill.');
       return;
@@ -68,13 +77,13 @@ export default function AdminPharmacyPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Create Pharmacy Sale */}
-        <form onSubmit={createSale} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <form onSubmit={createSale} noValidate className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h2 className="font-bold text-slate-900 text-sm flex items-center gap-2">
             <ShoppingCart className="w-4 h-4 text-teal-600" /> Dispense Medicine &amp; Create Medical Bill
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input required placeholder="Patient Name" value={saleForm.patientName} onChange={(e) => setSaleForm({ ...saleForm, patientName: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
-            <input placeholder="Phone (optional)" value={saleForm.phone} onChange={(e) => setSaleForm({ ...saleForm, phone: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
+            <input placeholder="Patient Name" value={saleForm.patientName} onChange={(e) => setSaleForm({ ...saleForm, patientName: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
+            <input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit Phone (optional)" value={saleForm.phone} onChange={(e) => setSaleForm({ ...saleForm, phone: sanitizePhoneInput(e.target.value) })} className="border rounded-xl px-3 py-2 text-sm" />
             <select required value={saleForm.medicineId} onChange={(e) => setSaleForm({ ...saleForm, medicineId: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2">
               <option value="">-- Select Medicine --</option>
               {medicines.map((m: any) => (

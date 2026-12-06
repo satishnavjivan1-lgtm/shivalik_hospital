@@ -18,6 +18,12 @@ export default function AdminLoginPage() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    if (!email.trim() || !password.trim()) {
+      const msg = 'Admin email and password are required.';
+      setError(msg);
+      toast.error('Login Validation', msg);
+      return;
+    }
     setLoading(true);
     try {
       const res = await apiFetch<{ token: string }>('/auth/login', {
@@ -55,7 +61,7 @@ export default function AdminLoginPage() {
 
         {error && <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">{error}</div>}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} noValidate className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
             <input

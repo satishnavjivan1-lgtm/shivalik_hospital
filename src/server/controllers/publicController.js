@@ -166,9 +166,9 @@ exports.getNotices = async (_req, res, next) => {
 };
 
 const inquirySchema = z.object({
-  patientOrFamilyName: z.string().min(2),
-  phone: z.string().min(8),
-  message: z.string().min(3),
+  patientOrFamilyName: z.string().trim().min(2, 'Name must be at least 2 characters'),
+  phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
+  message: z.string().trim().min(3, 'Message must be at least 3 characters'),
 });
 
 exports.createInquiry = async (req, res, next) => {

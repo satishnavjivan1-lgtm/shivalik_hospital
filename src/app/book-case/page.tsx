@@ -5,7 +5,16 @@ import { useLanguage } from '@/lib/i18n';
 import { usePublicResource } from '@/lib/useHospitalData';
 import { apiFetch } from '@/lib/api';
 import { useToast } from '@/lib/toast';
-import { CalendarPlus, Search, CheckCircle2, Ticket } from 'lucide-react';
+import {
+  sanitizePhoneInput,
+  isValidIndianPhone,
+  validatePhone,
+  validateRequiredText,
+  validateAgeValue,
+} from '@/lib/validation';
+import { CalendarPlus, Search, CheckCircle2, Ticket, AlertCircle, Phone } from 'lucide-react';
+
+type BookFields = 'name' | 'phone' | 'age' | 'complaints';
 
 export default function BookCasePage() {
   const { lang, pick } = useLanguage();
@@ -27,22 +36,67 @@ export default function BookCasePage() {
     ayushmanCardNo: '',
     complaints: '',
   });
+  const [touched, setTouched] = useState<Partial<Record<BookFields, boolean>>>({});
+  const [submittedOnce, setSubmittedOnce] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [createdCase, setCreatedCase] = useState<any>(null);
   const [error, setError] = useState('');
 
   // Status Lookup
   const [lookupQuery, setLookupQuery] = useState('');
+  const [lookupError, setLookupError] = useState('');
   const [lookupResults, setLookupResults] = useState<any[] | null>(null);
   const [searching, setSearching] = useState(false);
+
+  function computeErrors(state = form): Record<BookFields, string> {
+    return {
+      name: validateRequiredText(state.name, 2, 'દર્દીનું પૂરું નામ', 'Patient name', lang),
+      phone: validatePhone(state.phone, lang),
+      age: validateAgeValue(state.age, lang),
+      complaints: validateRequiredText(state.complaints, 3, 'તકલીફ / બીમારીની વિગત', 'Symptoms / reason for visit', lang),
+    };
+  }
+
+  const fieldErrors = computeErrors(form);
+  const showFieldError = (field: BookFields) => Boolean((submittedOnce || touched[field]) && fieldErrors[field]);
+  const showFieldValid = (field: BookFields) => Boolean((submittedOnce || touched[field]) && !fieldErrors[field] && String(form[field]).trim());
+
+  const inputClass = (field: BookFields) => {
+    if (showFieldError(field)) {
+      return 'w-full px-3 py-2 border-2 border-red-500 bg-red-50/40 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-200 transition';
+    }
+    if (showFieldValid(field)) {
+      return 'w-full px-3 py-2 border border-emerald-500 bg-emerald-50/20 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200 transition';
+    }
+    return 'w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition';
+  };
 
   async function handleBook(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setSubmittedOnce(true);
+    setTouched({ name: true, phone: true, age: true, complaints: true });
+
+    const errs = computeErrors(form);
+    const firstInvalidKey = (['name', 'phone', 'age', 'complaints'] as BookFields[]).find((k) => Boolean(errs[k]));
+    if (firstInvalidKey) {
+      const targetEl = document.getElementById(`book-${firstInvalidKey}`);
+      targetEl?.focus();
+      targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast.error(
+        lang === 'gu' ? 'ફોર્મમાં ભૂલ છે — કૃપા કરીને તપાસો' : 'Please check highlighted fields',
+        errs[firstInvalidKey]
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
         ...form,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        complaints: form.complaints.trim(),
         age: Number(form.age) || 30,
         departmentId: form.departmentId ? Number(form.departmentId) : null,
         doctorId: form.doctorId ? Number(form.doctorId) : null,
@@ -52,6 +106,8 @@ export default function BookCasePage() {
         body: JSON.stringify(payload),
       });
       setCreatedCase(res);
+      setSubmittedOnce(false);
+      setTouched({});
       setForm({
         name: '',
         phone: '',
@@ -81,11 +137,25 @@ export default function BookCasePage() {
 
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
-    if (!lookupQuery.trim()) return;
+    const q = lookupQuery.trim();
+    if (!q) {
+      const msg = lang === 'gu' ? 'ફોન નંબર અથવા Case No દાખલ કરો.' : 'Enter phone number or Case No.';
+      setLookupError(msg);
+      document.getElementById('lookup-input')?.focus();
+      toast.error(lang === 'gu' ? 'વિગત ખાલી છે' : 'Lookup Input Required', msg);
+      return;
+    }
+    if (/^\d+$/.test(q) && !isValidIndianPhone(q)) {
+      const msg = validatePhone(q, lang);
+      setLookupError(msg);
+      document.getElementById('lookup-input')?.focus();
+      toast.error(lang === 'gu' ? 'અમાન્ય મોબાઇલ નંબર' : 'Invalid Mobile Number', msg);
+      return;
+    }
+    setLookupError('');
     setSearching(true);
     try {
-      const q = lookupQuery.trim();
-      const param = q.includes('SHV') ? `caseNo=${encodeURIComponent(q)}` : `phone=${encodeURIComponent(q)}`;
+      const param = q.toUpperCase().includes('SHV') ? `caseNo=${encodeURIComponent(q.toUpperCase())}` : `phone=${encodeURIComponent(q)}`;
       const res = await apiFetch<any[]>(`/cases/status?${param}`);
       setLookupResults(res);
       if (res.length === 0) {
@@ -124,7 +194,7 @@ export default function BookCasePage() {
           </h2>
 
           {createdCase && (
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 space-y-1">
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 space-y-1 animate-box-in">
               <div className="flex items-center gap-2 font-bold">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 {lang === 'gu' ? 'કેસ સફળતાપૂર્વક નોંધાઈ ગયો છે!' : 'Case Registered Successfully!'}
@@ -137,43 +207,95 @@ export default function BookCasePage() {
             </div>
           )}
 
-          {error && <div className="p-3 rounded-xl bg-red-50 text-red-700 text-sm">{error}</div>}
+          {error && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>}
 
-          <form onSubmit={handleBook} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleBook} noValidate className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label htmlFor="book-name" className="block text-xs font-bold text-slate-700 mb-1">
                   {lang === 'gu' ? 'દર્દીનું પૂરું નામ' : 'Patient Name'} *
                 </label>
                 <input
-                  required
+                  id="book-name"
+                  type="text"
+                  placeholder={lang === 'gu' ? 'દા.ત. રમેશભાઈ પટેલ' : 'e.g. Rameshbhai Patel'}
                   value={form.name}
+                  onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  className={inputClass('name')}
                 />
+                {showFieldError('name') && (
+                  <p className="mt-1 text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{fieldErrors.name}</span>
+                  </p>
+                )}
               </div>
+
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {lang === 'gu' ? 'મોબાઇલ નંબર' : 'Phone Number'} *
-                </label>
-                <input
-                  required
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
-                />
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="book-phone" className="block text-xs font-bold text-slate-700">
+                    {lang === 'gu' ? 'મોબાઇલ નંબર' : 'Phone Number'} *
+                  </label>
+                  <span
+                    className={`text-[10px] font-extrabold ${
+                      isValidIndianPhone(form.phone)
+                        ? 'text-emerald-600'
+                        : form.phone.length > 0
+                        ? 'text-amber-600'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    {form.phone.length}/10
+                  </span>
+                </div>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="book-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder={lang === 'gu' ? '10 અંક (દા.ત. 9876543210)' : '10 digits (e.g. 9876543210)'}
+                    value={form.phone}
+                    onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
+                    onChange={(e) => setForm({ ...form, phone: sanitizePhoneInput(e.target.value) })}
+                    className={`${inputClass('phone')} pl-9`}
+                  />
+                </div>
+                {showFieldError('phone') && (
+                  <p className="mt-1 text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{fieldErrors.phone}</span>
+                  </p>
+                )}
+                {showFieldValid('phone') && (
+                  <p className="mt-1 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === 'gu' ? 'માન્ય 10-અંકનો મોબાઇલ નંબર' : 'Valid 10-digit mobile number'}</span>
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-start">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">{lang === 'gu' ? 'ઉંમર' : 'Age'}</label>
+                <label htmlFor="book-age" className="block text-xs font-bold text-slate-700 mb-1">
+                  {lang === 'gu' ? 'ઉંમર' : 'Age'}
+                </label>
                 <input
+                  id="book-age"
                   type="number"
+                  min={0}
+                  max={120}
                   value={form.age}
+                  onBlur={() => setTouched((prev) => ({ ...prev, age: true }))}
                   onChange={(e) => setForm({ ...form, age: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                  className={inputClass('age')}
                 />
+                {showFieldError('age') && (
+                  <p className="mt-1 text-[11px] font-semibold text-red-600">{fieldErrors.age}</p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">{lang === 'gu' ? 'જાતિ' : 'Gender'}</label>
@@ -260,22 +382,30 @@ export default function BookCasePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor="book-complaints" className="block text-xs font-bold text-slate-700 mb-1">
                 {lang === 'gu' ? 'તકલીફ / બીમારીની વિગત' : 'Symptoms / Reason for Visit'} *
               </label>
               <textarea
-                required
+                id="book-complaints"
                 rows={3}
+                placeholder={lang === 'gu' ? 'દર્દીની મુખ્ય તકલીફ અથવા લક્ષણો ટૂંકમાં લખો...' : 'Briefly describe symptoms or consultation need...'}
                 value={form.complaints}
+                onBlur={() => setTouched((prev) => ({ ...prev, complaints: true }))}
                 onChange={(e) => setForm({ ...form, complaints: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                className={inputClass('complaints')}
               />
+              {showFieldError('complaints') && (
+                <p className="mt-1 text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.complaints}</span>
+                </p>
+              )}
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-sm disabled:opacity-50"
+              className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-sm disabled:opacity-50 transition shadow-md shadow-teal-600/20"
             >
               {submitting ? 'Submitting...' : lang === 'gu' ? 'ઓનલાઇન કેસ નોંધાવો' : 'Confirm Online Case'}
             </button>
@@ -288,20 +418,34 @@ export default function BookCasePage() {
             <Ticket className="w-5 h-5 text-teal-600" />
             {lang === 'gu' ? 'કેસ / ટોકન સ્ટેટસ જુઓ' : 'Check Live Case Status'}
           </h2>
-          <form onSubmit={handleLookup} className="flex gap-2">
-            <input
-              value={lookupQuery}
-              onChange={(e) => setLookupQuery(e.target.value)}
-              placeholder="Phone or Case No (e.g. SHV/2026/002)"
-              className="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm"
-            />
-            <button
-              type="submit"
-              disabled={searching}
-              className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1"
-            >
-              <Search className="w-4 h-4" />
-            </button>
+          <form onSubmit={handleLookup} noValidate className="space-y-1.5">
+            <div className="flex gap-2">
+              <input
+                id="lookup-input"
+                value={lookupQuery}
+                onChange={(e) => {
+                  setLookupQuery(e.target.value);
+                  if (lookupError) setLookupError('');
+                }}
+                placeholder="10-digit Phone or Case No (SHV/2026/002)"
+                className={`flex-1 px-3 py-2 border rounded-xl text-sm focus:outline-none transition ${
+                  lookupError ? 'border-2 border-red-500 bg-red-50/40' : 'border-slate-300 focus:border-teal-500'
+                }`}
+              />
+              <button
+                type="submit"
+                disabled={searching}
+                className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </div>
+            {lookupError && (
+              <p className="text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{lookupError}</span>
+              </p>
+            )}
           </form>
 
           {lookupResults && (

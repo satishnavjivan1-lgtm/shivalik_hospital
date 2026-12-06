@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useToast } from '@/lib/toast';
+import { sanitizePhoneInput, validatePhone, validateRequiredText } from '@/lib/validation';
 import { Users, Plus, IndianRupee } from 'lucide-react';
 
 export default function AdminStaffPage() {
@@ -19,6 +20,11 @@ export default function AdminStaffPage() {
 
   async function addStaff(e: React.FormEvent) {
     e.preventDefault();
+    const err = validateRequiredText(staffForm.name, 2, 'Staff name', 'Staff name', 'en') || validatePhone(staffForm.phone, 'en');
+    if (err) {
+      toast.error('Validation Error', err);
+      return;
+    }
     try {
       await apiFetch('/admin/staff', { method: 'POST', body: JSON.stringify(staffForm) });
       toast.success('Staff Member Added', `${staffForm.name} (${staffForm.role}) saved.`);
@@ -71,8 +77,8 @@ export default function AdminStaffPage() {
         Staff Directory, Advances (ઉપાડ) &amp; Salary Payouts
       </h1>
 
-      <form onSubmit={addStaff} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3">
-        <input required placeholder="Staff Name" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
+      <form onSubmit={addStaff} noValidate className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <input placeholder="Staff Name" value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} className="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
         <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white">
           <option value="NURSE">Nurse</option>
           <option value="DOCTOR">Doctor</option>
@@ -82,7 +88,7 @@ export default function AdminStaffPage() {
           <option value="CLEANING">Cleaning</option>
           <option value="ACCOUNTANT">Accountant</option>
         </select>
-        <input required placeholder="Phone" value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
+        <input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit Mobile" value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: sanitizePhoneInput(e.target.value) })} className="border rounded-xl px-3 py-2 text-sm" />
         <input type="number" required placeholder="Monthly Salary ₹" value={staffForm.monthlySalary} onChange={(e) => setStaffForm({ ...staffForm, monthlySalary: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
         <input placeholder="Bank / UPI ID" value={staffForm.bankUpiDetails} onChange={(e) => setStaffForm({ ...staffForm, bankUpiDetails: e.target.value })} className="border rounded-xl px-3 py-2 text-sm sm:col-span-3" />
         <button type="submit" className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm py-2 sm:col-span-2 inline-flex items-center justify-center gap-1">

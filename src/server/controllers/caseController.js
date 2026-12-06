@@ -24,8 +24,8 @@ async function generateIdentifiers() {
 }
 
 const onlineCaseSchema = z.object({
-  name: z.string().min(2),
-  phone: z.string().min(8),
+  name: z.string().trim().min(2, 'Patient name must be at least 2 characters'),
+  phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
   age: z.coerce.number().int().min(0).max(120).optional().default(30),
   gender: z.string().optional().default('Male'),
   address: z.string().optional().default(''),

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useToast } from '@/lib/toast';
+import { sanitizePhoneInput, validatePhone, validateRequiredText } from '@/lib/validation';
 import { ClipboardList, Plus, Save } from 'lucide-react';
 
 export default function AdminCasesPage() {
@@ -21,6 +22,14 @@ export default function AdminCasesPage() {
 
   async function handleCreateWalkIn(e: React.FormEvent) {
     e.preventDefault();
+    const nameErr = validateRequiredText(newForm.name, 2, 'દર્દીનું નામ', 'Patient name', 'en');
+    const phoneErr = validatePhone(newForm.phone, 'en');
+    const compErr = validateRequiredText(newForm.complaints, 2, 'Complaints', 'Complaints', 'en');
+    const err = nameErr || phoneErr || compErr;
+    if (err) {
+      toast.error('Validation Error', err);
+      return;
+    }
     try {
       const res: any = await apiFetch('/admin/cases', { method: 'POST', body: JSON.stringify(newForm) });
       setShowNew(false);
@@ -85,9 +94,9 @@ export default function AdminCasesPage() {
       </div>
 
       {showNew && (
-        <form onSubmit={handleCreateWalkIn} className="bg-white p-5 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input required placeholder="Patient Name" value={newForm.name} onChange={(e) => setNewForm({ ...newForm, name: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
-          <input required placeholder="Phone" value={newForm.phone} onChange={(e) => setNewForm({ ...newForm, phone: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
+        <form onSubmit={handleCreateWalkIn} noValidate className="bg-white p-5 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input placeholder="Patient Name" value={newForm.name} onChange={(e) => setNewForm({ ...newForm, name: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
+          <input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit Mobile" value={newForm.phone} onChange={(e) => setNewForm({ ...newForm, phone: sanitizePhoneInput(e.target.value) })} className="border rounded-xl px-3 py-2 text-sm" />
           <select value={newForm.caseType} onChange={(e) => setNewForm({ ...newForm, caseType: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white">
             <option value="WALK_IN">Walk-in OPD</option>
             <option value="EMERGENCY">Emergency</option>
