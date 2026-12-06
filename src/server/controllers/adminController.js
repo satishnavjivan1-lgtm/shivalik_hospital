@@ -261,6 +261,19 @@ exports.createNotice = async (req, res, next) => {
   }
 };
 
+exports.updateNotice = async (req, res, next) => {
+  try {
+    const updated = await prisma.notice.update({
+      where: { id: Number(req.params.id) },
+      data: req.body,
+    });
+    cache.invalidatePrefix('notices:');
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.deleteNotice = async (req, res, next) => {
   try {
     await prisma.notice.delete({ where: { id: Number(req.params.id) } });
@@ -287,6 +300,15 @@ exports.updateInquiryStatus = async (req, res, next) => {
       data: { status: req.body.status === 'RESOLVED' ? 'RESOLVED' : 'PENDING' },
     });
     res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.deleteInquiry = async (req, res, next) => {
+  try {
+    await prisma.familyInquiry.delete({ where: { id: Number(req.params.id) } });
+    res.json({ deleted: true });
   } catch (err) {
     next(err);
   }

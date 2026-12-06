@@ -184,8 +184,8 @@ async function main() {
         {
           titleEn: 'Ayushman Bharat (PMJAY-MA) Cashless Desk',
           titleGu: 'આયુષ્માન ભારત (PMJAY-MA) મફત સારવાર',
-          descriptionEn: 'Free laser & laparoscopic surgery for Piles, Fissure, Fistula, Appendix & Gallbladder Stones for card holders.',
-          descriptionGu: 'આયુષ્માન કાર્ડ ધારકોને હરસ-મસા-ભગંદર, એપેન્ડીક્ષ અને પિતાશયની પથરીના મફત ઓપરેશન.',
+          descriptionEn: 'Free laser & laparoscopic surgery for Fistula, Appendix, Hernia & Gallbladder Stones for card holders.',
+          descriptionGu: 'આયુષ્માન કાર્ડ ધારકોને ભગંદર, એપેન્ડીક્ષ, સારણગાંઠ અને પિતાશયની પથરીના મફત ઓપરેશન.',
           category: 'SCHEME',
           timingText: '9:00 AM - 8:00 PM',
           is24x7: false,
@@ -298,8 +298,8 @@ async function main() {
     await prisma.notice.createMany({
       data: [
         {
-          titleEn: 'Free Laser Piles, Appendix & Gallbladder Operations under Ayushman Bharat (PMJAY-MA)',
-          titleGu: 'આયુષ્માન ભારત (PMJAY-MA) કાર્ડ ધારકો માટે હરસ-મસા-ભગંદર, એપેન્ડીક્ષ અને પિતાશયની પથરીના મફત ઓપરેશન',
+          titleEn: 'Free Fistula, Appendix & Gallbladder Operations under Ayushman Bharat (PMJAY-MA)',
+          titleGu: 'આયુષ્માન ભારત (PMJAY-MA) કાર્ડ ધારકો માટે ભગંદર, એપેન્ડીક્ષ અને પિતાશયની પથરીના મફત ઓપરેશન',
           contentEn: 'Bring your valid PMJAY-MA card and Aadhaar card to the Family Front Helpdesk between 9 AM and 8 PM for cashless pre-authorization.',
           contentGu: 'લાભ લેવા માટે તમારું આયુષ્માન ભારત કાર્ડ અને આધાર કાર્ડ સાથે હોસ્પિટલના ફેમિલી ફ્રન્ટ હેલ્પડેસ્ક પર સંપર્ક કરો.',
           category: 'CAMP',

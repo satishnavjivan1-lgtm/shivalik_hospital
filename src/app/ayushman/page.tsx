@@ -33,7 +33,7 @@ export default function AyushmanPage() {
             </h2>
             <ul className="space-y-2 text-sm text-slate-700">
               {[
-                'હરસ - મસા - ભગંદર (Laser & Modern Piles/Fissure/Fistula)',
+                'ભગંદર (Laser & Modern Fistula Surgery)',
                 'એપેન્ડીક્ષ (Laparoscopic Appendix Removal)',
                 'પિતાશયની પથરી (Laparoscopic Gallbladder Stone Surgery)',
                 'સારણગાંઠ (Hernia Repair) અને અન્ય માન્ય સર્જરી',

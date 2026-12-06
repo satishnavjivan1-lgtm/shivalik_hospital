@@ -161,3 +161,69 @@ exports.recoverPayment = async (req, res, next) => {
     next(err);
   }
 };
+
+const updateBillSchema = z.object({
+  consultationFee: z.coerce.number().min(0).optional(),
+  operationCharges: z.coerce.number().min(0).optional(),
+  roomCharges: z.coerce.number().min(0).optional(),
+  labCharges: z.coerce.number().min(0).optional(),
+  pharmacyCharges: z.coerce.number().min(0).optional(),
+  discountAmt: z.coerce.number().min(0).optional(),
+  notes: z.string().optional(),
+});
+
+exports.updateBill = async (req, res, next) => {
+  try {
+    const billId = Number(req.params.id);
+    const body = updateBillSchema.parse(req.body);
+    const updated = await prisma.$transaction(async (tx) => {
+      const bill = await tx.patientBill.findUnique({ where: { id: billId } });
+      if (!bill) throw Object.assign(new Error('Bill not found'), { status: 404 });
+
+      const cFee = body.consultationFee ?? Number(bill.consultationFee);
+      const oFee = body.operationCharges ?? Number(bill.operationCharges);
+      const rFee = body.roomCharges ?? Number(bill.roomCharges);
+      const lFee = body.labCharges ?? Number(bill.labCharges);
+      const pFee = body.pharmacyCharges ?? Number(bill.pharmacyCharges);
+      const disc = body.discountAmt ?? Number(bill.discountAmt);
+      const totalAmount = Math.max(0, cFee + oFee + rFee + lFee + pFee - disc);
+      const paidAmount = Math.min(totalAmount, Number(bill.paidAmount));
+      const dueAmount = Math.max(0, totalAmount - paidAmount);
+      const status = dueAmount === 0 ? 'PAID' : paidAmount > 0 ? 'PARTIAL' : 'PENDING';
+
+      return tx.patientBill.update({
+        where: { id: billId },
+        data: {
+          consultationFee: cFee,
+          operationCharges: oFee,
+          roomCharges: rFee,
+          labCharges: lFee,
+          pharmacyCharges: pFee,
+          discountAmt: disc,
+          totalAmount,
+          paidAmount,
+          dueAmount,
+          status,
+          notes: body.notes !== undefined ? body.notes : bill.notes,
+        },
+        include: { patient: true, payments: { orderBy: { receivedAt: 'desc' } } },
+      });
+    });
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.deleteBill = async (req, res, next) => {
+  try {
+    const billId = Number(req.params.id);
+    await prisma.$transaction(async (tx) => {
+      await tx.patientPayment.deleteMany({ where: { billId } });
+      await tx.patientBill.delete({ where: { id: billId } });
+    });
+    res.json({ deleted: true });
+  } catch (err) {
+    next(err);
+  }
+};

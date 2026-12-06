@@ -49,6 +49,21 @@ exports.createLedgerEntry = async (req, res, next) => {
   }
 };
 
+exports.updateLedgerEntry = async (req, res, next) => {
+  try {
+    const body = ledgerSchema.partial().parse(req.body);
+    const data = { ...body };
+    if (body.entryDate) data.entryDate = new Date(body.entryDate);
+    const updated = await prisma.hospitalLedgerEntry.update({
+      where: { id: Number(req.params.id) },
+      data,
+    });
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.deleteLedgerEntry = async (req, res, next) => {
   try {
     await prisma.hospitalLedgerEntry.delete({ where: { id: Number(req.params.id) } });

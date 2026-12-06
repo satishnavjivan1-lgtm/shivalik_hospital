@@ -48,6 +48,18 @@ exports.updateStaff = async (req, res, next) => {
   }
 };
 
+exports.deleteStaff = async (req, res, next) => {
+  try {
+    await prisma.staffMember.update({
+      where: { id: Number(req.params.id) },
+      data: { isActive: false },
+    });
+    res.json({ deleted: true });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const advanceSchema = z.object({
   amount: z.coerce.number().positive(),
   paymentMode: z.enum(['CASH', 'UPI', 'CARD', 'BANK', 'PMJAY', 'OTHER']).default('CASH'),

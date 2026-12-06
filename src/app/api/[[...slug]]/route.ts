@@ -216,16 +216,19 @@ async function dispatch(request: NextRequest, context: { params: { slug?: string
     if (m === 'DELETE' && parts.length === 3 && parts[1] === 'schedule') return runController(request, { id: parts[2] }, adminCtrl.deleteSchedule, { auth });
 
     if (m === 'POST' && path === '/admin/notices') return runController(request, {}, adminCtrl.createNotice, { auth });
+    if (m === 'PUT' && parts.length === 3 && parts[1] === 'notices') return runController(request, { id: parts[2] }, adminCtrl.updateNotice, { auth });
     if (m === 'DELETE' && parts.length === 3 && parts[1] === 'notices') return runController(request, { id: parts[2] }, adminCtrl.deleteNotice, { auth });
 
     if (m === 'GET' && path === '/admin/inquiries') return runController(request, {}, adminCtrl.getInquiries, { auth });
     if (m === 'PATCH' && parts.length === 3 && parts[1] === 'inquiries') return runController(request, { id: parts[2] }, adminCtrl.updateInquiryStatus, { auth });
+    if (m === 'DELETE' && parts.length === 3 && parts[1] === 'inquiries') return runController(request, { id: parts[2] }, adminCtrl.deleteInquiry, { auth });
 
     if (m === 'GET' && path === '/admin/patients') return runController(request, {}, adminCtrl.getPatients, { auth });
 
     if (m === 'GET' && path === '/admin/cases') return runController(request, {}, caseCtrl.getAdminCases, { auth });
     if (m === 'POST' && path === '/admin/cases') return runController(request, {}, caseCtrl.createCase, { auth });
     if (m === 'PUT' && parts.length === 3 && parts[1] === 'cases') return runController(request, { id: parts[2] }, caseCtrl.updateAdminCase, { auth });
+    if (m === 'DELETE' && parts.length === 3 && parts[1] === 'cases') return runController(request, { id: parts[2] }, caseCtrl.deleteAdminCase, { auth });
 
     if (m === 'GET' && path === '/admin/medicines') return runController(request, {}, pharmacyCtrl.getMedicines, { auth });
     if (m === 'POST' && path === '/admin/medicines') return runController(request, {}, pharmacyCtrl.createMedicine, { auth });
@@ -236,6 +239,8 @@ async function dispatch(request: NextRequest, context: { params: { slug?: string
 
     if (m === 'GET' && path === '/admin/bills') return runController(request, {}, billingCtrl.getBills, { auth });
     if (m === 'POST' && path === '/admin/bills') return runController(request, {}, billingCtrl.createBill, { auth });
+    if (m === 'PUT' && parts.length === 3 && parts[1] === 'bills') return runController(request, { id: parts[2] }, billingCtrl.updateBill, { auth });
+    if (m === 'DELETE' && parts.length === 3 && parts[1] === 'bills') return runController(request, { id: parts[2] }, billingCtrl.deleteBill, { auth });
     if (m === 'POST' && parts.length === 4 && parts[1] === 'bills' && parts[3] === 'recover') {
       return runController(request, { id: parts[2] }, billingCtrl.recoverPayment, { auth });
     }
@@ -243,6 +248,7 @@ async function dispatch(request: NextRequest, context: { params: { slug?: string
     if (m === 'GET' && path === '/admin/staff') return runController(request, {}, staffCtrl.getStaff, { auth });
     if (m === 'POST' && path === '/admin/staff') return runController(request, {}, staffCtrl.createStaff, { auth });
     if (m === 'PUT' && parts.length === 3 && parts[1] === 'staff') return runController(request, { id: parts[2] }, staffCtrl.updateStaff, { auth });
+    if (m === 'DELETE' && parts.length === 3 && parts[1] === 'staff') return runController(request, { id: parts[2] }, staffCtrl.deleteStaff, { auth });
     if (m === 'POST' && parts.length === 4 && parts[1] === 'staff' && parts[3] === 'advance') {
       return runController(request, { id: parts[2] }, staffCtrl.giveAdvance, { auth });
     }
@@ -250,6 +256,9 @@ async function dispatch(request: NextRequest, context: { params: { slug?: string
 
     if (m === 'GET' && path === '/admin/accounts/ledger') return runController(request, {}, accountsCtrl.getLedger, { auth });
     if (m === 'POST' && path === '/admin/accounts/ledger') return runController(request, {}, accountsCtrl.createLedgerEntry, { auth });
+    if (m === 'PUT' && parts.length === 4 && parts[1] === 'accounts' && parts[2] === 'ledger') {
+      return runController(request, { id: parts[3] }, accountsCtrl.updateLedgerEntry, { auth });
+    }
     if (m === 'DELETE' && parts.length === 4 && parts[1] === 'accounts' && parts[2] === 'ledger') {
       return runController(request, { id: parts[3] }, accountsCtrl.deleteLedgerEntry, { auth });
     }

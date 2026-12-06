@@ -134,6 +134,7 @@ const updateCaseSchema = z.object({
   caseType: z.enum(['ONLINE', 'WALK_IN', 'EMERGENCY', 'IPD']).optional(),
   doctorId: z.coerce.number().int().optional().nullable(),
   departmentId: z.coerce.number().int().optional().nullable(),
+  complaints: z.string().trim().min(2).optional(),
   diagnosisNotes: z.string().optional().nullable(),
   prescriptionNotes: z.string().optional().nullable(),
 });
@@ -148,6 +149,20 @@ exports.updateAdminCase = async (req, res, next) => {
       include: { patient: true, department: true, doctor: true },
     });
     res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.deleteAdminCase = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    await prisma.$transaction(async (tx) => {
+      await tx.patientBill.updateMany({ where: { caseId: id }, data: { caseId: null } });
+      await tx.pharmacySale.updateMany({ where: { caseId: id }, data: { caseId: null } });
+      await tx.patientCase.delete({ where: { id } });
+    });
+    res.json({ deleted: true });
   } catch (err) {
     next(err);
   }

@@ -4,7 +4,10 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useToast } from '@/lib/toast';
-import { BarChart3, Plus, Trash2 } from 'lucide-react';
+import { ConfirmDeleteButton } from '@/components/ui/ConfirmDeleteButton';
+import { BarChart3, Plus, Pencil, Save, X } from 'lucide-react';
+
+const EMPTY = { entryType: 'EXPENSE', category: 'ELECTRICITY', amount: '', paymentMode: 'CASH', description: '' };
 
 export default function AdminAccountsPage() {
   const qc = useQueryClient();
@@ -16,14 +19,42 @@ export default function AdminAccountsPage() {
     queryFn: () => apiFetch(`/admin/accounts/ledger${typeFilter ? `?entryType=${typeFilter}` : ''}`),
   });
 
-  const [form, setForm] = useState({ entryType: 'EXPENSE', category: 'ELECTRICITY', amount: '', paymentMode: 'CASH', description: '' });
+  const [form, setForm] = useState(EMPTY);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
-  async function handleAdd(e: React.FormEvent) {
+  function startEdit(e: any) {
+    setEditingId(e.id);
+    setForm({
+      entryType: e.entryType || 'EXPENSE',
+      category: e.category || '',
+      amount: String(Number(e.amount) || ''),
+      paymentMode: e.paymentMode || 'CASH',
+      description: e.description || '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(EMPTY);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.category.trim() || !form.description.trim() || Number(form.amount) <= 0) {
+      toast.error('Validation Error', 'Enter valid category, positive amount, and description.');
+      return;
+    }
     try {
-      await apiFetch('/admin/accounts/ledger', { method: 'POST', body: JSON.stringify(form) });
-      toast.success('Ledger Entry Saved', `${form.entryType} · ₹${Number(form.amount).toLocaleString('en-IN')} (${form.category})`);
-      setForm({ ...form, amount: '', description: '' });
+      if (editingId) {
+        await apiFetch(`/admin/accounts/ledger/${editingId}`, { method: 'PUT', body: JSON.stringify(form) });
+        toast.success('Ledger Entry Updated', `${form.entryType} · ₹${Number(form.amount).toLocaleString('en-IN')}`);
+        setEditingId(null);
+      } else {
+        await apiFetch('/admin/accounts/ledger', { method: 'POST', body: JSON.stringify(form) });
+        toast.success('Ledger Entry Saved', `${form.entryType} · ₹${Number(form.amount).toLocaleString('en-IN')} (${form.category})`);
+      }
+      setForm(EMPTY);
       qc.invalidateQueries({ queryKey: ['acc-ledger'] });
       qc.invalidateQueries({ queryKey: ['acc-summary'] });
       qc.invalidateQueries({ queryKey: ['admin-overview'] });
@@ -35,6 +66,7 @@ export default function AdminAccountsPage() {
   async function handleDelete(id: number) {
     try {
       await apiFetch(`/admin/accounts/ledger/${id}`, { method: 'DELETE' });
+      if (editingId === id) cancelEdit();
       qc.invalidateQueries({ queryKey: ['acc-ledger'] });
       qc.invalidateQueries({ queryKey: ['acc-summary'] });
       qc.invalidateQueries({ queryKey: ['admin-overview'] });
@@ -82,21 +114,34 @@ export default function AdminAccountsPage() {
         </div>
       </div>
 
-      <form onSubmit={handleAdd} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-6 gap-3">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className={`p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-6 gap-3 ${
+          editingId ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'
+        }`}
+      >
         <select value={form.entryType} onChange={(e) => setForm({ ...form, entryType: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white">
           <option value="INCOME">INCOME (આવક)</option>
           <option value="EXPENSE">EXPENSE (ખર્ચ)</option>
         </select>
-        <input required placeholder="Category (e.g. ELECTRICITY, OPD_FEE)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
-        <input type="number" required placeholder="Amount ₹" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="border rounded-xl px-3 py-2 text-sm" />
-        <input required placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="border rounded-xl px-3 py-2 text-sm sm:col-span-2" />
-        <button type="submit" className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm py-2 inline-flex items-center justify-center gap-1">
-          <Plus className="w-4 h-4" /> Add Entry
-        </button>
+        <input placeholder="Category (ELECTRICITY, OPD_FEE)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white" />
+        <input type="number" placeholder="Amount ₹" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="border rounded-xl px-3 py-2 text-sm bg-white" />
+        <input placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="border rounded-xl px-3 py-2 text-sm sm:col-span-2 bg-white" />
+        <div className="flex gap-1.5">
+          <button type="submit" className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm py-2 px-3 inline-flex items-center justify-center gap-1">
+            {editingId ? <><Save className="w-4 h-4" /> Update</> : <><Plus className="w-4 h-4" /> Add</>}
+          </button>
+          {editingId && (
+            <button type="button" onClick={cancelEdit} className="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold inline-flex items-center">
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </form>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs sm:text-sm min-w-[700px]">
+        <table className="w-full text-left text-xs sm:text-sm min-w-[740px]">
           <thead className="bg-slate-50 border-b text-xs uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Date</th>
@@ -104,7 +149,7 @@ export default function AdminAccountsPage() {
               <th className="px-4 py-3">Category</th>
               <th className="px-4 py-3">Description</th>
               <th className="px-4 py-3">Amount</th>
-              <th className="px-4 py-3">Del</th>
+              <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -122,9 +167,16 @@ export default function AdminAccountsPage() {
                   {e.entryType === 'INCOME' ? '+' : '-'} ₹ {Number(e.amount).toLocaleString('en-IN')}
                 </td>
                 <td className="px-4 py-3">
-                  <button type="button" onClick={() => handleDelete(e.id)} className="text-slate-400 hover:text-red-600">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(e)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold"
+                    >
+                      <Pencil className="w-3 h-3" /> Edit
+                    </button>
+                    <ConfirmDeleteButton onConfirm={() => handleDelete(e.id)} />
+                  </div>
                 </td>
               </tr>
             ))}
