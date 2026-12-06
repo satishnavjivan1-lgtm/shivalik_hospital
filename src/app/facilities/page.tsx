@@ -56,7 +56,7 @@ export default function FacilitiesPage() {
             </h3>
             <div className="rounded-2xl overflow-hidden border border-slate-100 bg-slate-50">
               <img
-                src="/images/icu-trauma-services.png"
+                src="/images/icu-trauma-services.webp"
                 alt="ICU & Trauma Services"
                 className="w-full h-auto object-contain img-zoom"
               />
@@ -64,13 +64,22 @@ export default function FacilitiesPage() {
           </div>
           <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm box-animate animate-box-in space-y-3">
             <h3 className="font-bold text-sm text-slate-900">
-              {lang === 'gu' ? 'OT, ICU અને મેડિકલ સ્ટોર' : 'OT, ICU & Medical Store'}
+              {lang === 'gu' ? 'હોસ્પિટલ સુવિધાઓ — OT, ICU, વોર્ડ અને મેડિકલ સ્ટોર' : 'OT, ICU, Wards & Medical Store'}
             </h3>
             <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
-              <img src="/images/facility-ot-icu.jpg" alt="OT and ICU" className="w-full h-full object-cover object-center img-zoom" />
+              <img src="/images/hospital/hospital-icu-ward.webp" alt="ICU and Critical Care Ward" className="w-full h-full object-cover object-center img-zoom" />
             </div>
             <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
-              <img src="/images/facility-pharmacy.jpg" alt="Hospital Medical Store" className="w-full h-full object-cover object-center img-zoom" />
+              <img src="/images/facility-ot-icu.webp" alt="Modular Laser OT" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
+            <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
+              <img src="/images/hospital/hospital-corridor-ot.webp" alt="Surgical OT Corridor" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
+            <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
+              <img src="/images/facility-pharmacy.webp" alt="Hospital Medical Store" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
+            <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
+              <img src="/images/hospital/hospital-ward-corridor.webp" alt="Indoor Rooms Wing" className="w-full h-full object-cover object-center img-zoom" />
             </div>
           </div>
         </div>

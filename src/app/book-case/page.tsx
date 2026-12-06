@@ -412,62 +412,77 @@ export default function BookCasePage() {
           </form>
         </div>
 
-        {/* Status Lookup */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Ticket className="w-5 h-5 text-teal-600" />
-            {lang === 'gu' ? 'કેસ / ટોકન સ્ટેટસ જુઓ' : 'Check Live Case Status'}
-          </h2>
-          <form onSubmit={handleLookup} noValidate className="space-y-1.5">
-            <div className="flex gap-2">
-              <input
-                id="lookup-input"
-                value={lookupQuery}
-                onChange={(e) => {
-                  setLookupQuery(e.target.value);
-                  if (lookupError) setLookupError('');
-                }}
-                placeholder="10-digit Phone or Case No (SHV/2026/002)"
-                className={`flex-1 px-3 py-2 border rounded-xl text-sm focus:outline-none transition ${
-                  lookupError ? 'border-2 border-red-500 bg-red-50/40' : 'border-slate-300 focus:border-teal-500'
-                }`}
-              />
-              <button
-                type="submit"
-                disabled={searching}
-                className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            </div>
-            {lookupError && (
-              <p className="text-[11px] font-semibold text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{lookupError}</span>
-              </p>
-            )}
-          </form>
-
-          {lookupResults && (
-            <div className="space-y-2.5 pt-2">
-              {lookupResults.length === 0 ? (
-                <p className="text-xs text-slate-500">No case found for this phone/case number.</p>
-              ) : (
-                lookupResults.map((c: any) => (
-                  <div key={c.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-slate-900">{c.caseNo}</span>
-                      <span className="px-2 py-0.5 rounded-full font-bold bg-teal-100 text-teal-800">{c.status}</span>
-                    </div>
-                    <div className="font-semibold text-slate-800">
-                      {c.patient?.name} · Token #{c.tokenNumber}
-                    </div>
-                    <div className="text-slate-600">{c.complaints}</div>
-                  </div>
-                ))
+        {/* Status Lookup + Helpdesk Visual */}
+        <div className="lg:col-span-5 space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Ticket className="w-5 h-5 text-teal-600" />
+              {lang === 'gu' ? 'કેસ / ટોકન સ્ટેટસ જુઓ' : 'Check Live Case Status'}
+            </h2>
+            <form onSubmit={handleLookup} noValidate className="space-y-1.5">
+              <div className="flex gap-2">
+                <input
+                  id="lookup-input"
+                  value={lookupQuery}
+                  onChange={(e) => {
+                    setLookupQuery(e.target.value);
+                    if (lookupError) setLookupError('');
+                  }}
+                  placeholder="10-digit Phone or Case No (SHV/2026/002)"
+                  className={`flex-1 px-3 py-2 border rounded-xl text-sm focus:outline-none transition ${
+                    lookupError ? 'border-2 border-red-500 bg-red-50/40' : 'border-slate-300 focus:border-teal-500'
+                  }`}
+                />
+                <button
+                  type="submit"
+                  disabled={searching}
+                  className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+              </div>
+              {lookupError && (
+                <p className="text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{lookupError}</span>
+                </p>
               )}
+            </form>
+
+            {lookupResults && (
+              <div className="space-y-2.5 pt-2">
+                {lookupResults.length === 0 ? (
+                  <p className="text-xs text-slate-500">No case found for this phone/case number.</p>
+                ) : (
+                  lookupResults.map((c: any) => (
+                    <div key={c.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-bold text-slate-900">{c.caseNo}</span>
+                        <span className="px-2 py-0.5 rounded-full font-bold bg-teal-100 text-teal-800">{c.status}</span>
+                      </div>
+                      <div className="font-semibold text-slate-800">
+                        {c.patient?.name} · Token #{c.tokenNumber}
+                      </div>
+                      <div className="text-slate-600">{c.complaints}</div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 box-animate">
+            <div className="rounded-xl overflow-hidden aspect-[16/10] bg-slate-100">
+              <img
+                src="/images/hospital/hospital-reception-desk.webp"
+                alt="Shivalik Hospital Registration Desk"
+                className="w-full h-full object-cover img-zoom"
+              />
             </div>
-          )}
+            <div className="text-xs font-bold text-slate-800">
+              {lang === 'gu' ? 'હોસ્પિટલ રિસેપ્શન & ઓનલાઇન ટોકન હેલ્પડેસ્ક' : 'Hospital Reception & Token Helpdesk'}
+            </div>
+          </div>
         </div>
       </div>
     </div>

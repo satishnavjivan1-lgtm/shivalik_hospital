@@ -7,11 +7,11 @@ import { usePublicResource } from '@/lib/useHospitalData';
 import { Building2, Users, ArrowRight, Sparkles } from 'lucide-react';
 
 const DEPT_IMAGES: Record<string, string> = {
-  'general-laparoscopic-surgery': '/images/dept-surgery.jpg',
-  'icu-trauma-emergency': '/images/dept-icu-trauma.jpg',
-  'endoscopy-endourology': '/images/dept-endoscopy.jpg',
-  'general-medicine-opd': '/images/dept-medicine.jpg',
-  'pharmacy-diagnostics': '/images/dept-pharmacy-lab.jpg',
+  'general-laparoscopic-surgery': '/images/dept-surgery.webp',
+  'icu-trauma-emergency': '/images/dept-icu-trauma.webp',
+  'endoscopy-endourology': '/images/dept-endoscopy.webp',
+  'general-medicine-opd': '/images/dept-medicine.webp',
+  'pharmacy-diagnostics': '/images/dept-pharmacy-lab.webp',
 };
 
 export default function DepartmentsPage() {
@@ -45,7 +45,7 @@ export default function DepartmentsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {departments.map((d: any, idx: number) => {
-            const imgSrc = DEPT_IMAGES[d.slug] || '/images/facility-ot-icu.jpg';
+            const imgSrc = DEPT_IMAGES[d.slug] || '/images/facility-ot-icu.webp';
             return (
               <Link
                 key={d.id}

@@ -73,7 +73,7 @@ export default function ContactPage() {
         <div className="group bg-white rounded-3xl border border-slate-200 p-4 shadow-sm overflow-hidden box-animate animate-box-in">
           <div className="rounded-2xl overflow-hidden h-64 bg-slate-100">
             <img
-              src="/images/hospital-building.png"
+              src="/images/hospital/hospital-front.webp"
               alt="Shivalik Hospital Jamkhambhaliya"
               className="w-full h-full object-cover object-center img-zoom"
             />

@@ -8,11 +8,11 @@ import { usePublicResource } from '@/lib/useHospitalData';
 import { ArrowLeft, CalendarDays, Stethoscope } from 'lucide-react';
 
 const DEPT_IMAGES: Record<string, string> = {
-  'general-laparoscopic-surgery': '/images/dept-surgery.jpg',
-  'icu-trauma-emergency': '/images/dept-icu-trauma.jpg',
-  'endoscopy-endourology': '/images/dept-endoscopy.jpg',
-  'general-medicine-opd': '/images/dept-medicine.jpg',
-  'pharmacy-diagnostics': '/images/dept-pharmacy-lab.jpg',
+  'general-laparoscopic-surgery': '/images/dept-surgery.webp',
+  'icu-trauma-emergency': '/images/dept-icu-trauma.webp',
+  'endoscopy-endourology': '/images/dept-endoscopy.webp',
+  'general-medicine-opd': '/images/dept-medicine.webp',
+  'pharmacy-diagnostics': '/images/dept-pharmacy-lab.webp',
 };
 
 export default function DepartmentDetailPage() {
@@ -24,7 +24,7 @@ export default function DepartmentDetailPage() {
   if (isLoading) return <div className="max-w-5xl mx-auto p-6 text-slate-500">Loading department...</div>;
   if (!dept) return <div className="max-w-5xl mx-auto p-6 text-red-600">Department not found.</div>;
 
-  const imgSrc = DEPT_IMAGES[dept.slug] || '/images/facility-ot-icu.jpg';
+  const imgSrc = DEPT_IMAGES[dept.slug] || '/images/facility-ot-icu.webp';
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 w-full min-w-0">

@@ -76,7 +76,7 @@ export default function AyushmanPage() {
         <div className="lg:col-span-5 group bg-white rounded-3xl border border-slate-200 p-4 shadow-sm box-animate animate-box-in">
           <div className="rounded-2xl overflow-hidden border border-slate-100 bg-slate-50">
             <img
-              src="/images/pmjay-free-treatment.png"
+              src="/images/pmjay-free-treatment.webp"
               alt="Ayushman Bharat Shivalik Hospital Banner"
               className="w-full h-auto object-contain img-zoom"
             />

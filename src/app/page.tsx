@@ -24,7 +24,20 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
-const OPENING_PHOTOS = [2, 3, 4, 5, 6, 9, 10, 11, 12].map((n) => `/images/opening/opening-${n}.jpg`);
+const HOSPITAL_TOUR_PHOTOS = [
+  { src: '/images/hospital/hospital-front.webp', labelEn: 'Shivalik Hospital Exterior', labelGu: 'શિવાલિક હોસ્પિટલ — મુખ્ય બિલ્ડિંગ' },
+  { src: '/images/hospital/hospital-icu-ward.webp', labelEn: '24x7 ICU & Critical Care Ward', labelGu: 'આઈ.સી.યુ. અને ઈમરજન્સી વોર્ડ' },
+  { src: '/images/hospital/hospital-reception-desk.webp', labelEn: 'Front Reception & Helpdesk', labelGu: 'રિસેપ્શન અને કેસ રજિસ્ટ્રેશન કાઉન્ટર' },
+  { src: '/images/hospital/hospital-waiting-medical.webp', labelEn: 'Waiting Hall & Medical Store', labelGu: 'વેઇટિંગ હૉલ અને મેડિકલ સ્ટોર' },
+  { src: '/images/hospital/hospital-corridor-ot.webp', labelEn: 'Modular OT & Surgical Passage', labelGu: 'ઓપરેશન થિયેટર અને કોરિડોર' },
+  { src: '/images/hospital/hospital-waiting-patients.webp', labelEn: 'Family & Patient Lounge', labelGu: 'દર્દી અને પરિવાર વેઇટિંગ એરિયા' },
+  { src: '/images/hospital/hospital-opd-lounge.webp', labelEn: 'OPD Registration Hall', labelGu: 'ઓ.પી.ડી. અને પૂછપરછ વિભાગ' },
+  { src: '/images/hospital/hospital-waiting-wide.webp', labelEn: 'Spacious Seating Area', labelGu: 'વિશાળ બેઠક વ્યવસ્થા' },
+  { src: '/images/hospital/hospital-ward-corridor.webp', labelEn: 'Indoor Rooms & Ward Wing', labelGu: 'ઈનડોર રૂમ અને વોર્ડ વિભાગ' },
+  { src: '/images/hospital/hospital-helpdesk-view.webp', labelEn: 'Reception Desk View', labelGu: 'ફેમિલી ફ્રન્ટ હેલ્પડેસ્ક' },
+];
+
+const OPENING_PHOTOS = [2, 3, 4, 5, 6, 9, 10, 11, 12].map((n) => `/images/opening/opening-${n}.webp`);
 
 const SURGICAL_HIGHLIGHTS = [
   { en: 'Laser Piles / Fissure / Fistula', gu: 'લેઝરથી હરસ - મસા - ભગંદર' },
@@ -44,7 +57,7 @@ export default function HomePage() {
   const { data: todayData } = useTodaySchedule();
   const { data: facilities = [] } = usePublicResource<any[]>('facilities', '/facilities');
   const { data: notices = [] } = usePublicResource<any[]>('notices', '/notices');
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<{ list: string[]; idx: number } | null>(null);
 
   return (
     <div className="space-y-12 sm:space-y-16 pb-10 w-full min-w-0">
@@ -108,7 +121,7 @@ export default function HomePage() {
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 animate-fade-up-delay-1 min-w-0">
             <div className="col-span-2 relative aspect-[16/10] sm:aspect-[16/9] rounded-3xl overflow-hidden border border-white/20 shadow-2xl bg-slate-800 group box-animate">
               <img
-                src="/images/hospital-building.png"
+                src="/images/hospital/hospital-front.webp"
                 alt="Shivalik Hospital Khambhalia"
                 className="w-full h-full object-cover object-center img-zoom"
               />
@@ -445,7 +458,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
           <div className="group bg-white rounded-3xl border border-slate-200 hover:border-teal-300 overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-2 card-hover animate-box-in">
             <div className="relative h-52 sm:h-full min-h-[190px] overflow-hidden bg-slate-100">
-              <img src="/images/facility-ot-icu.jpg" alt="ICU & Operation Theatre" className="w-full h-full object-cover object-center img-zoom" />
+              <img src="/images/hospital/hospital-icu-ward.webp" alt="ICU & Critical Care Ward" className="w-full h-full object-cover object-center img-zoom" />
             </div>
             <div className="p-5 flex flex-col justify-center">
               <div className="text-xs font-extrabold text-teal-700 uppercase">24x7 OT &amp; ICU</div>
@@ -459,18 +472,59 @@ export default function HomePage() {
           </div>
           <div className="group bg-white rounded-3xl border border-slate-200 hover:border-emerald-300 overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-2 card-hover animate-box-in">
             <div className="relative h-52 sm:h-full min-h-[190px] overflow-hidden bg-slate-100">
-              <img src="/images/facility-pharmacy.jpg" alt="Hospital Medical Store" className="w-full h-full object-cover object-center img-zoom" />
+              <img src="/images/hospital/hospital-waiting-medical.webp" alt="Hospital Medical Store & Waiting" className="w-full h-full object-cover object-center img-zoom" />
             </div>
             <div className="p-5 flex flex-col justify-center">
-              <div className="text-xs font-extrabold text-emerald-700 uppercase">In-House Pharmacy</div>
+              <div className="text-xs font-extrabold text-emerald-700 uppercase">In-House Pharmacy &amp; Lounge</div>
               <h3 className="font-extrabold text-slate-900 text-base mt-1">
-                {lang === 'gu' ? 'હોસ્પિટલ મેડિકલ સ્ટોર' : '24-Hour Hospital Medical Store'}
+                {lang === 'gu' ? 'હોસ્પિટલ મેડિકલ સ્ટોર અને વેઇટિંગ હૉલ' : '24-Hour Medical Store & Waiting Area'}
               </h3>
               <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                {lang === 'gu' ? 'તમામ ઓપરેશન અને OPD દવાઓ હોસ્પિટલમાં જ ઉપલબ્ધ.' : 'Complete surgical & prescription medicines on-site.'}
+                {lang === 'gu' ? 'તમામ ઓપરેશન અને OPD દવાઓ તથા પરિવારજનો માટે વિશાળ બેઠક વ્યવસ્થા.' : 'Complete surgical & prescription medicines on-site with comfortable seating.'}
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Inside Shivalik Hospital Photo Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <Camera className="w-6 h-6 text-teal-600" />
+              {lang === 'gu' ? 'શિવાલિક હોસ્પિટલ — પરિસર, વોર્ડ અને ICU ઝલક' : 'Inside Shivalik Hospital — Facilities & Wards'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              {lang === 'gu' ? 'ફોટો મોટો જોવા માટે કોઈપણ ફોટો પર ક્લિક કરો.' : 'Tap any photo to inspect full hospital facility view.'}
+            </p>
+          </div>
+          <span className="text-xs font-extrabold bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 rounded-full">
+            {HOSPITAL_TOUR_PHOTOS.length} Real Photos
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          {HOSPITAL_TOUR_PHOTOS.map((item, idx) => (
+            <button
+              key={item.src}
+              type="button"
+              style={{ animationDelay: `${idx * 45}ms` }}
+              onClick={() => setLightbox({ list: HOSPITAL_TOUR_PHOTOS.map((p) => p.src), idx })}
+              className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 hover:border-teal-400 bg-slate-100 shadow-sm box-animate animate-box-in"
+            >
+              <img
+                src={item.src}
+                alt={item.labelEn}
+                className="w-full h-full object-cover object-center group-hover:scale-110 transition duration-500 ease-out"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent flex items-end p-2.5">
+                <span className="text-[11px] font-bold text-white line-clamp-1 text-left">
+                  {lang === 'gu' ? item.labelGu : item.labelEn}
+                </span>
+              </div>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -497,7 +551,7 @@ export default function HomePage() {
               key={src}
               type="button"
               style={{ animationDelay: `${idx * 65}ms` }}
-              onClick={() => setLightboxIdx(idx)}
+              onClick={() => setLightbox({ list: OPENING_PHOTOS, idx })}
               className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 hover:border-teal-400 bg-slate-100 shadow-sm box-animate animate-box-in"
             >
               <img
@@ -515,15 +569,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {lightboxIdx !== null && (
+      {lightbox !== null && (
         <div
           className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
-          onClick={() => setLightboxIdx(null)}
+          onClick={() => setLightbox(null)}
         >
           <div className="relative max-w-4xl w-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              onClick={() => setLightboxIdx(null)}
+              onClick={() => setLightbox(null)}
               className="absolute -top-11 right-0 text-white hover:text-amber-300 inline-flex items-center gap-1 text-sm font-bold bg-white/10 px-3 py-1.5 rounded-xl"
             >
               <X className="w-4 h-4" /> Close
@@ -531,7 +585,7 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => setLightboxIdx((lightboxIdx - 1 + OPENING_PHOTOS.length) % OPENING_PHOTOS.length)}
+              onClick={() => setLightbox({ ...lightbox, idx: (lightbox.idx - 1 + lightbox.list.length) % lightbox.list.length })}
               className="absolute left-2 sm:-left-12 z-10 p-2 rounded-full bg-white/20 hover:bg-white/35 text-white"
               aria-label="Previous photo"
             >
@@ -539,14 +593,14 @@ export default function HomePage() {
             </button>
 
             <img
-              src={OPENING_PHOTOS[lightboxIdx]}
-              alt="Opening Ceremony Full View"
+              src={lightbox.list[lightbox.idx]}
+              alt="Hospital Photo Full View"
               className="w-full max-h-[80vh] object-contain rounded-2xl bg-black shadow-2xl"
             />
 
             <button
               type="button"
-              onClick={() => setLightboxIdx((lightboxIdx + 1) % OPENING_PHOTOS.length)}
+              onClick={() => setLightbox({ ...lightbox, idx: (lightbox.idx + 1) % lightbox.list.length })}
               className="absolute right-2 sm:-right-12 z-10 p-2 rounded-full bg-white/20 hover:bg-white/35 text-white"
               aria-label="Next photo"
             >

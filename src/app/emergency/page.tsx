@@ -51,7 +51,7 @@ export default function EmergencyPage() {
           </ul>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-2 box-animate">
           <MapPin className="w-7 h-7 text-teal-600" />
           <h2 className="font-bold text-lg text-slate-900">
             {lang === 'gu' ? 'તાત્કાલિક આવવાનું સરનામું' : 'Emergency Arrival Landmark'}
@@ -59,6 +59,25 @@ export default function EmergencyPage() {
           <p className="text-sm text-slate-700 font-medium">
             Railway Station Road, Opposite Narshi Bhavan, Near Parag Guest House, Yogeshwar Nagar, Khambhalia, Gujarat 361305
           </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-sm box-animate">
+          <div className="rounded-xl overflow-hidden aspect-[16/10] bg-slate-100">
+            <img src="/images/hospital/hospital-icu-ward.webp" alt="24x7 ICU Ward" className="w-full h-full object-cover img-zoom" />
+          </div>
+          <div className="text-xs font-bold text-slate-800 mt-2.5">
+            {lang === 'gu' ? '૨૪x૭ આઈ.સી.યુ. (ICU) & ઈમરજન્સી વોર્ડ' : '24x7 ICU & Critical Care Ward'}
+          </div>
+        </div>
+        <div className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-sm box-animate">
+          <div className="rounded-xl overflow-hidden aspect-[16/10] bg-slate-100">
+            <img src="/images/hospital/hospital-front.webp" alt="Shivalik Hospital Emergency Entry" className="w-full h-full object-cover img-zoom" />
+          </div>
+          <div className="text-xs font-bold text-slate-800 mt-2.5">
+            {lang === 'gu' ? 'શિવાલિક હોસ્પિટલ — રેલ્વે સ્ટેશન રોડ પ્રવેશ' : 'Shivalik Hospital — Station Road Entrance'}
+          </div>
         </div>
       </div>
     </div>

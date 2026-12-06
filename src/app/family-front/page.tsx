@@ -125,6 +125,26 @@ export default function FamilyFrontPage() {
                 : 'Located on Railway Station Road directly opposite Narshi Bhavan, near Parag Guest House, Khambhalia 361305.'}
             </p>
           </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 box-animate">
+            <h3 className="font-bold text-sm text-slate-900">
+              {lang === 'gu' ? 'ફેમિલી વેઇટિંગ હૉલ & રિસેપ્શન' : 'Patient Waiting Lounge & Reception'}
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="group rounded-xl overflow-hidden aspect-[4/3] bg-slate-100">
+                <img src="/images/hospital/hospital-reception-desk.webp" alt="Reception Desk" className="w-full h-full object-cover img-zoom" />
+              </div>
+              <div className="group rounded-xl overflow-hidden aspect-[4/3] bg-slate-100">
+                <img src="/images/hospital/hospital-waiting-patients.webp" alt="Waiting Hall" className="w-full h-full object-cover img-zoom" />
+              </div>
+              <div className="group rounded-xl overflow-hidden aspect-[4/3] bg-slate-100">
+                <img src="/images/hospital/hospital-opd-lounge.webp" alt="OPD Lounge" className="w-full h-full object-cover img-zoom" />
+              </div>
+              <div className="group rounded-xl overflow-hidden aspect-[4/3] bg-slate-100">
+                <img src="/images/hospital/hospital-waiting-wide.webp" alt="Waiting Area Wide" className="w-full h-full object-cover img-zoom" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
