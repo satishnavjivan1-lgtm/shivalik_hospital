@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Users, Plus, IndianRupee } from 'lucide-react';
 
 export default function AdminStaffPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: staff = [] } = useQuery({ queryKey: ['admin-staff'], queryFn: () => apiFetch('/admin/staff') });
 
   const [staffForm, setStaffForm] = useState({ name: '', role: 'NURSE', phone: '', monthlySalary: '15000', bankUpiDetails: '' });
@@ -17,34 +19,49 @@ export default function AdminStaffPage() {
 
   async function addStaff(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/staff', { method: 'POST', body: JSON.stringify(staffForm) });
-    setStaffForm({ name: '', role: 'NURSE', phone: '', monthlySalary: '15000', bankUpiDetails: '' });
-    qc.invalidateQueries({ queryKey: ['admin-staff'] });
+    try {
+      await apiFetch('/admin/staff', { method: 'POST', body: JSON.stringify(staffForm) });
+      toast.success('Staff Member Added', `${staffForm.name} (${staffForm.role}) saved.`);
+      setStaffForm({ name: '', role: 'NURSE', phone: '', monthlySalary: '15000', bankUpiDetails: '' });
+      qc.invalidateQueries({ queryKey: ['admin-staff'] });
+    } catch (err: any) {
+      toast.error('Could not add staff', err.message || 'Check phone & salary inputs');
+    }
   }
 
   async function handleGiveAdvance(e: React.FormEvent) {
     e.preventDefault();
     if (!advTarget) return;
-    await apiFetch(`/admin/staff/${advTarget.id}/advance`, {
-      method: 'POST',
-      body: JSON.stringify({ amount: Number(advAmt), paymentMode: 'CASH' }),
-    });
-    setAdvTarget(null);
-    setAdvAmt('');
-    qc.invalidateQueries({ queryKey: ['admin-staff'] });
-    qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    try {
+      await apiFetch(`/admin/staff/${advTarget.id}/advance`, {
+        method: 'POST',
+        body: JSON.stringify({ amount: Number(advAmt), paymentMode: 'CASH' }),
+      });
+      toast.success('Advance Recorded', `₹${Number(advAmt).toLocaleString('en-IN')} given to ${advTarget.name}`);
+      setAdvTarget(null);
+      setAdvAmt('');
+      qc.invalidateQueries({ queryKey: ['admin-staff'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    } catch (err: any) {
+      toast.error('Advance Failed', err.message || 'Check amount');
+    }
   }
 
   async function handlePaySalary(e: React.FormEvent) {
     e.preventDefault();
     if (!payTarget) return;
-    await apiFetch('/admin/salaries/pay', {
-      method: 'POST',
-      body: JSON.stringify({ staffId: payTarget.id, ...payForm }),
-    });
-    setPayTarget(null);
-    qc.invalidateQueries({ queryKey: ['admin-staff'] });
-    qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    try {
+      await apiFetch('/admin/salaries/pay', {
+        method: 'POST',
+        body: JSON.stringify({ staffId: payTarget.id, ...payForm }),
+      });
+      toast.success('Salary Paid', `Salary for ${payTarget.name} (${payForm.monthYear}) settled.`);
+      setPayTarget(null);
+      qc.invalidateQueries({ queryKey: ['admin-staff'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    } catch (err: any) {
+      toast.error('Salary Payout Failed', err.message || 'Check days present / deduction');
+    }
   }
 
   return (

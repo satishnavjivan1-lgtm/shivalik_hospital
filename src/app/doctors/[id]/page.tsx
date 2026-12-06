@@ -22,12 +22,14 @@ export default function DoctorDetailPage() {
         <ArrowLeft className="w-4 h-4" /> {lang === 'gu' ? 'બધા ડૉક્ટર્સ' : 'All Doctors'}
       </Link>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row gap-6 items-start">
-        <img
-          src={doc.photoUrl || '/images/dr-prakash-dharaviya.jpg'}
-          alt={doc.nameEn}
-          className="w-28 h-28 rounded-2xl object-cover object-top border border-slate-200 shrink-0"
-        />
+      <div className="group bg-white rounded-3xl border border-slate-200 p-6 shadow-sm box-animate animate-box-in flex flex-col sm:flex-row gap-6 items-start">
+        <div className="w-28 h-32 rounded-2xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-sm">
+          <img
+            src={doc.photoUrl || '/images/dr-prakash-dharaviya.jpg'}
+            alt={doc.nameEn}
+            className="w-full h-full object-cover object-top img-zoom"
+          />
+        </div>
         <div className="space-y-2 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-2xl font-extrabold text-slate-900">{pick(doc.nameEn, doc.nameGu)}</h1>

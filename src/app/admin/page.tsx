@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { clearLocalSnapshots } from '@/lib/queryClient';
+import { useToast } from '@/lib/toast';
 import { RefreshCw, Database, Activity, ClipboardList, Wallet, Pill, TrendingUp } from 'lucide-react';
 
 export default function AdminOverviewPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const [clearing, setClearing] = useState(false);
   const [cacheMsg, setCacheMsg] = useState('');
 
@@ -24,7 +26,11 @@ export default function AdminOverviewPage() {
       const res = await apiFetch<{ clearedCount: number }>('/admin/cache/clear', { method: 'POST' });
       clearLocalSnapshots();
       await qc.invalidateQueries();
-      setCacheMsg(`Cleared ${res.clearedCount} backend cache keys + local browser snapshots!`);
+      const msg = `Cleared ${res.clearedCount} backend cache keys + local browser snapshots!`;
+      setCacheMsg(msg);
+      toast.success('Cache Cleared & Refreshed', msg);
+    } catch (err: any) {
+      toast.error('Cache Clear Failed', err.message || 'Could not clear portal cache');
     } finally {
       setClearing(false);
     }

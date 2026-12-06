@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { ClipboardList, Plus, Save } from 'lucide-react';
 
 export default function AdminCasesPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const [statusFilter, setStatusFilter] = useState('');
   const [editing, setEditing] = useState<any>(null);
   const [showNew, setShowNew] = useState(false);
@@ -19,25 +21,37 @@ export default function AdminCasesPage() {
 
   async function handleCreateWalkIn(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/cases', { method: 'POST', body: JSON.stringify(newForm) });
-    setShowNew(false);
-    setNewForm({ name: '', phone: '', age: '35', caseType: 'WALK_IN', complaints: '', isAyushmanCardHolder: false });
-    qc.invalidateQueries({ queryKey: ['admin-cases'] });
+    try {
+      const res: any = await apiFetch('/admin/cases', { method: 'POST', body: JSON.stringify(newForm) });
+      setShowNew(false);
+      setNewForm({ name: '', phone: '', age: '35', caseType: 'WALK_IN', complaints: '', isAyushmanCardHolder: false });
+      qc.invalidateQueries({ queryKey: ['admin-cases'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+      toast.success('Patient Case Created', `Case No: ${res.caseNo} · Token #${res.tokenNumber}`);
+    } catch (err: any) {
+      toast.error('Could not create case', err.message || 'Check patient fields');
+    }
   }
 
   async function handleUpdateCase(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
-    await apiFetch(`/admin/cases/${editing.id}`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        status: editing.status,
-        diagnosisNotes: editing.diagnosisNotes,
-        prescriptionNotes: editing.prescriptionNotes,
-      }),
-    });
-    setEditing(null);
-    qc.invalidateQueries({ queryKey: ['admin-cases'] });
+    try {
+      await apiFetch(`/admin/cases/${editing.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          status: editing.status,
+          diagnosisNotes: editing.diagnosisNotes,
+          prescriptionNotes: editing.prescriptionNotes,
+        }),
+      });
+      toast.success('Case Updated', `${editing.caseNo} marked as ${editing.status}`);
+      setEditing(null);
+      qc.invalidateQueries({ queryKey: ['admin-cases'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    } catch (err: any) {
+      toast.error('Case Update Failed', err.message || 'Try again');
+    }
   }
 
   return (

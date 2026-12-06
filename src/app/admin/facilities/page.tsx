@@ -3,24 +3,37 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Building2, Plus, Trash2 } from 'lucide-react';
 
 export default function AdminFacilitiesPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: facilities = [] } = useQuery({ queryKey: ['admin-fac'], queryFn: () => apiFetch('/facilities') });
   const [form, setForm] = useState({ titleEn: '', titleGu: '', descriptionEn: '', descriptionGu: '', category: 'GENERAL', timingText: 'Open 24 Hours', is24x7: true });
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/facilities', { method: 'POST', body: JSON.stringify(form) });
-    setForm({ titleEn: '', titleGu: '', descriptionEn: '', descriptionGu: '', category: 'GENERAL', timingText: 'Open 24 Hours', is24x7: true });
-    qc.invalidateQueries({ queryKey: ['admin-fac'] });
-    qc.invalidateQueries({ queryKey: ['facilities'] });
+    try {
+      await apiFetch('/admin/facilities', { method: 'POST', body: JSON.stringify(form) });
+      toast.success('Facility Added', `${form.titleEn} published & cache refreshed.`);
+      setForm({ titleEn: '', titleGu: '', descriptionEn: '', descriptionGu: '', category: 'GENERAL', timingText: 'Open 24 Hours', is24x7: true });
+      qc.invalidateQueries({ queryKey: ['admin-fac'] });
+      qc.invalidateQueries({ queryKey: ['facilities'] });
+    } catch (err: any) {
+      toast.error('Facility Save Failed', err.message || 'Check fields');
+    }
   }
 
   async function handleDel(id: number) {
-    await apiFetch(`/admin/facilities/${id}`, { method: 'DELETE' });
-    qc.invalidateQueries({ queryKey: ['admin-fac'] });
+    try {
+      await apiFetch(`/admin/facilities/${id}`, { method: 'DELETE' });
+      qc.invalidateQueries({ queryKey: ['admin-fac'] });
+      qc.invalidateQueries({ queryKey: ['facilities'] });
+      toast.success('Facility Deleted', 'Facility removed & cache updated.');
+    } catch (err: any) {
+      toast.error('Delete Failed', err.message || 'Try again');
+    }
   }
 
   return (

@@ -3,10 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Activity, Save } from 'lucide-react';
 
 export default function AdminStatsPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: stats } = useQuery({ queryKey: ['admin-stats'], queryFn: () => apiFetch('/stats') });
   const [form, setForm] = useState({
     successfulOperations: 0,
@@ -32,10 +34,15 @@ export default function AdminStatsPage() {
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaved(false);
-    await apiFetch('/admin/stats', { method: 'PUT', body: JSON.stringify(form) });
-    qc.invalidateQueries({ queryKey: ['admin-stats'] });
-    qc.invalidateQueries({ queryKey: ['hospital-stats'] });
-    setSaved(true);
+    try {
+      await apiFetch('/admin/stats', { method: 'PUT', body: JSON.stringify(form) });
+      qc.invalidateQueries({ queryKey: ['admin-stats'] });
+      qc.invalidateQueries({ queryKey: ['hospital-stats'] });
+      setSaved(true);
+      toast.success('Statistics Updated', 'Live counters & portal cache refreshed automatically.');
+    } catch (err: any) {
+      toast.error('Stats Update Failed', err.message || 'Could not update hospital stats');
+    }
   }
 
   return (

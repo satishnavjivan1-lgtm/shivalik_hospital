@@ -70,12 +70,14 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm overflow-hidden">
-          <img
-            src="/images/hospital-building.png"
-            alt="Shivalik Hospital Jamkhambhaliya"
-            className="w-full h-64 object-cover rounded-xl"
-          />
+        <div className="group bg-white rounded-3xl border border-slate-200 p-4 shadow-sm overflow-hidden box-animate animate-box-in">
+          <div className="rounded-2xl overflow-hidden h-64 bg-slate-100">
+            <img
+              src="/images/hospital-building.png"
+              alt="Shivalik Hospital Jamkhambhaliya"
+              className="w-full h-full object-cover object-center img-zoom"
+            />
+          </div>
           <p className="text-xs text-slate-500 mt-3 text-center">
             {lang === 'gu'
               ? 'શિવાલિક હોસ્પિટલ — રેલ્વે સ્ટેશન રોડ, નરશી ભવનની સામે, જામખંભાળિયા'

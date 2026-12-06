@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { makeQueryClient } from '@/lib/queryClient';
 import { LanguageProvider, useLanguage } from '@/lib/i18n';
+import { ToastProvider } from '@/lib/toast';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { EmergencyBar } from '@/components/layout/EmergencyBar';
@@ -73,19 +74,21 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        {isAdminLogin ? (
-          <main className="min-h-screen w-full overflow-x-hidden bg-slate-100">{children}</main>
-        ) : isAdmin ? (
-          <AdminShell>{children}</AdminShell>
-        ) : (
-          <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 w-full min-w-0 overflow-x-hidden pb-16 md:pb-0">
-            <EmergencyBar />
-            <Navbar />
-            <main className="flex-1 w-full min-w-0">{children}</main>
-            <Footer />
-            <MobileBottomNav />
-          </div>
-        )}
+        <ToastProvider>
+          {isAdminLogin ? (
+            <main className="min-h-screen w-full overflow-x-hidden bg-slate-100">{children}</main>
+          ) : isAdmin ? (
+            <AdminShell>{children}</AdminShell>
+          ) : (
+            <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 w-full min-w-0 overflow-x-hidden pb-16 md:pb-0">
+              <EmergencyBar />
+              <Navbar />
+              <main className="flex-1 w-full min-w-0">{children}</main>
+              <Footer />
+              <MobileBottomNav />
+            </div>
+          )}
+        </ToastProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

@@ -3,31 +3,49 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Stethoscope, Plus, Trash2 } from 'lucide-react';
 
 export default function AdminDoctorsPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: doctors = [] } = useQuery({ queryKey: ['admin-doctors'], queryFn: () => apiFetch('/doctors') });
   const { data: depts = [] } = useQuery({ queryKey: ['admin-depts'], queryFn: () => apiFetch('/departments') });
   const [form, setForm] = useState({ nameEn: '', nameGu: '', qualification: '', specializationEn: '', specializationGu: '', experienceYears: '10', departmentId: '' });
 
   async function addDoctor(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/doctors', { method: 'POST', body: JSON.stringify({ ...form, isOnDuty: true }) });
-    setForm({ nameEn: '', nameGu: '', qualification: '', specializationEn: '', specializationGu: '', experienceYears: '10', departmentId: '' });
-    qc.invalidateQueries({ queryKey: ['admin-doctors'] });
-    qc.invalidateQueries({ queryKey: ['doctors'] });
+    try {
+      await apiFetch('/admin/doctors', { method: 'POST', body: JSON.stringify({ ...form, isOnDuty: true }) });
+      toast.success('Doctor Added', `${form.nameEn} added & portal cache refreshed.`);
+      setForm({ nameEn: '', nameGu: '', qualification: '', specializationEn: '', specializationGu: '', experienceYears: '10', departmentId: '' });
+      qc.invalidateQueries({ queryKey: ['admin-doctors'] });
+      qc.invalidateQueries({ queryKey: ['doctors'] });
+    } catch (err: any) {
+      toast.error('Could not add doctor', err.message || 'Check doctor inputs');
+    }
   }
 
   async function toggleDuty(doc: any) {
-    await apiFetch(`/admin/doctors/${doc.id}`, { method: 'PUT', body: JSON.stringify({ isOnDuty: !doc.isOnDuty }) });
-    qc.invalidateQueries({ queryKey: ['admin-doctors'] });
-    qc.invalidateQueries({ queryKey: ['doctors'] });
+    try {
+      await apiFetch(`/admin/doctors/${doc.id}`, { method: 'PUT', body: JSON.stringify({ isOnDuty: !doc.isOnDuty }) });
+      qc.invalidateQueries({ queryKey: ['admin-doctors'] });
+      qc.invalidateQueries({ queryKey: ['doctors'] });
+      toast.success('Duty Status Updated', `${doc.nameEn} is now ${!doc.isOnDuty ? 'On Duty' : 'On Leave'}`);
+    } catch (err: any) {
+      toast.error('Status Update Failed', err.message || 'Try again');
+    }
   }
 
   async function delDoctor(id: number) {
-    await apiFetch(`/admin/doctors/${id}`, { method: 'DELETE' });
-    qc.invalidateQueries({ queryKey: ['admin-doctors'] });
+    try {
+      await apiFetch(`/admin/doctors/${id}`, { method: 'DELETE' });
+      qc.invalidateQueries({ queryKey: ['admin-doctors'] });
+      qc.invalidateQueries({ queryKey: ['doctors'] });
+      toast.success('Doctor Removed', 'Doctor profile deleted & cache refreshed.');
+    } catch (err: any) {
+      toast.error('Delete Failed', err.message || 'Cannot delete doctor linked to schedules');
+    }
   }
 
   return (

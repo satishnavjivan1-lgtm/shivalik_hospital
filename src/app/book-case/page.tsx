@@ -4,10 +4,12 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/lib/i18n';
 import { usePublicResource } from '@/lib/useHospitalData';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { CalendarPlus, Search, CheckCircle2, Ticket } from 'lucide-react';
 
 export default function BookCasePage() {
   const { lang, pick } = useLanguage();
+  const toast = useToast();
   const { data: departments = [] } = usePublicResource<any[]>('departments', '/departments');
   const { data: doctors = [] } = usePublicResource<any[]>('doctors', '/doctors');
 
@@ -50,8 +52,28 @@ export default function BookCasePage() {
         body: JSON.stringify(payload),
       });
       setCreatedCase(res);
+      setForm({
+        name: '',
+        phone: '',
+        age: '35',
+        gender: 'Male',
+        address: '',
+        visitType: 'NEW',
+        caseType: 'ONLINE',
+        departmentId: '',
+        doctorId: '',
+        isAyushmanCardHolder: false,
+        ayushmanCardNo: '',
+        complaints: '',
+      });
+      toast.success(
+        lang === 'gu' ? 'કેસ સફળતાપૂર્વક નોંધાઈ ગયો છે!' : 'Case Registered Successfully!',
+        `Case No: ${res.caseNo} · Token #${res.tokenNumber}`
+      );
     } catch (err: any) {
-      setError(err.message || 'Could not register case');
+      const msg = err.message || 'Could not register case';
+      setError(msg);
+      toast.error(lang === 'gu' ? 'કેસ નોંધણી નિષ્ફળ' : 'Booking Failed', msg);
     } finally {
       setSubmitting(false);
     }
@@ -66,8 +88,15 @@ export default function BookCasePage() {
       const param = q.includes('SHV') ? `caseNo=${encodeURIComponent(q)}` : `phone=${encodeURIComponent(q)}`;
       const res = await apiFetch<any[]>(`/cases/status?${param}`);
       setLookupResults(res);
-    } catch {
+      if (res.length === 0) {
+        toast.info(
+          lang === 'gu' ? 'કોઈ કેસ મળ્યો નથી' : 'No Case Found',
+          lang === 'gu' ? 'આ નંબર પર કોઈ કેસ નોંધાયેલો નથી.' : 'Check the phone number or case number and try again.'
+        );
+      }
+    } catch (err: any) {
       setLookupResults([]);
+      toast.error(lang === 'gu' ? 'સ્ટેટસ તપાસ નિષ્ફળ' : 'Status Lookup Failed', err.message || 'Try again');
     } finally {
       setSearching(false);
     }

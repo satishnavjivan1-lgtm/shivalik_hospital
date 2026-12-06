@@ -106,17 +106,17 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 animate-fade-up-delay-1 min-w-0">
-            <div className="col-span-2 relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-slate-800 group">
+            <div className="col-span-2 relative aspect-[16/10] sm:aspect-[16/9] rounded-3xl overflow-hidden border border-white/20 shadow-2xl bg-slate-800 group box-animate">
               <img
                 src="/images/hospital-building.png"
                 alt="Shivalik Hospital Khambhalia"
-                className="w-full h-48 sm:h-56 object-cover group-hover:scale-105 transition duration-500"
+                className="w-full h-full object-cover object-center img-zoom"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent p-3.5 flex items-center justify-between">
                 <div className="text-xs font-bold text-white">
                   {lang === 'gu' ? 'શિવાલિક હોસ્પિટલ — જામખંભાળિયા' : 'Shivalik Hospital — Khambhalia'}
                 </div>
-                <span className="text-[10px] font-extrabold bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-extrabold bg-emerald-500 text-slate-950 px-2.5 py-0.5 rounded-full shadow">
                   24x7 OPEN
                 </span>
               </div>
@@ -124,15 +124,17 @@ export default function HomePage() {
 
             <Link
               href="/doctors"
-              className="rounded-2xl overflow-hidden border border-white/20 bg-white/95 p-2.5 flex items-center gap-2.5 text-slate-900 shadow-lg hover:bg-white transition"
+              className="group rounded-2xl overflow-hidden border border-white/25 bg-white/95 p-2.5 flex items-center gap-2.5 text-slate-900 shadow-lg hover:bg-white hover:border-teal-300 box-animate"
             >
-              <img
-                src="/images/dr-prakash-dharaviya.jpg"
-                alt="Dr. Prakash K. Dharaviya"
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover object-top shrink-0 border border-teal-100"
-              />
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 border border-teal-200 bg-slate-100">
+                <img
+                  src="/images/dr-prakash-dharaviya.jpg"
+                  alt="Dr. Prakash K. Dharaviya"
+                  className="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold truncate">
+                <div className="text-xs font-extrabold truncate group-hover:text-teal-700 transition-colors">
                   {lang === 'gu' ? 'ડૉ. પ્રકાશ ધારવિયા' : 'Dr. Prakash Dharaviya'}
                 </div>
                 <div className="text-[10px] text-teal-700 font-bold truncate">MBBS, M.S., FMAS, FIAGES</div>
@@ -141,15 +143,17 @@ export default function HomePage() {
 
             <Link
               href="/doctors"
-              className="rounded-2xl overflow-hidden border border-white/20 bg-white/95 p-2.5 flex items-center gap-2.5 text-slate-900 shadow-lg hover:bg-white transition"
+              className="group rounded-2xl overflow-hidden border border-white/25 bg-white/95 p-2.5 flex items-center gap-2.5 text-slate-900 shadow-lg hover:bg-white hover:border-indigo-300 box-animate"
             >
-              <img
-                src="/images/dr-vanita-dharaviya.jpg"
-                alt="Dr. Vanita P. Dharaviya"
-                className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover object-top shrink-0 border border-teal-100"
-              />
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 border border-indigo-200 bg-slate-100">
+                <img
+                  src="/images/dr-vanita-dharaviya.jpg"
+                  alt="Dr. Vanita P. Dharaviya"
+                  className="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold truncate">
+                <div className="text-xs font-extrabold truncate group-hover:text-indigo-700 transition-colors">
                   {lang === 'gu' ? 'ડૉ. વનિતા પી. ધારવિયા' : 'Dr. Vanita P. Dharaviya'}
                 </div>
                 <div className="text-[10px] text-teal-700 font-bold truncate">MBBS, M.D., FIPM, Anaesthesia</div>
@@ -235,7 +239,8 @@ export default function HomePage() {
             {SURGICAL_HIGHLIGHTS.map((item, i) => (
               <div
                 key={i}
-                className="flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs"
+                style={{ animationDelay: `${i * 55}ms` }}
+                className="flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 hover:border-teal-300 hover:bg-teal-50/40 text-xs sm:text-sm font-semibold text-slate-800 shadow-xs box-animate animate-box-in"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{lang === 'gu' ? item.gu : item.en}</span>
@@ -266,13 +271,15 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Dr. Prakash K. Dharaviya (Parmar) */}
-          <div className="bg-gradient-to-br from-blue-950 via-slate-900 to-teal-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-blue-800/40 card-hover flex flex-col sm:flex-row items-center sm:items-start gap-5">
+          <div className="group bg-gradient-to-br from-blue-950 via-slate-900 to-teal-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-blue-800/40 hover:border-teal-400/60 card-hover animate-box-in flex flex-col sm:flex-row items-center sm:items-start gap-5">
             <div className="w-32 h-36 sm:w-36 sm:h-40 rounded-2xl overflow-hidden bg-white p-1 shadow-lg shrink-0">
-              <img
-                src="/images/dr-prakash-dharaviya.jpg"
-                alt="Dr. Prakash K. Dharaviya (Parmar)"
-                className="w-full h-full object-cover object-top rounded-xl"
-              />
+              <div className="w-full h-full rounded-xl overflow-hidden bg-slate-100">
+                <img
+                  src="/images/dr-prakash-dharaviya.jpg"
+                  alt="Dr. Prakash K. Dharaviya (Parmar)"
+                  className="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
             </div>
             <div className="space-y-2 text-center sm:text-left min-w-0">
               <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-400/20 text-teal-200 border border-teal-400/30">
@@ -301,13 +308,15 @@ export default function HomePage() {
           </div>
 
           {/* Dr. Vanita P. Dharaviya */}
-          <div className="bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-indigo-800/40 card-hover flex flex-col sm:flex-row items-center sm:items-start gap-5">
+          <div className="group bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-indigo-800/40 hover:border-indigo-400/60 card-hover animate-box-in flex flex-col sm:flex-row items-center sm:items-start gap-5">
             <div className="w-32 h-36 sm:w-36 sm:h-40 rounded-2xl overflow-hidden bg-white p-1 shadow-lg shrink-0">
-              <img
-                src="/images/dr-vanita-dharaviya.jpg"
-                alt="Dr. Vanita P. Dharaviya"
-                className="w-full h-full object-cover object-top rounded-xl"
-              />
+              <div className="w-full h-full rounded-xl overflow-hidden bg-slate-100">
+                <img
+                  src="/images/dr-vanita-dharaviya.jpg"
+                  alt="Dr. Vanita P. Dharaviya"
+                  className="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
             </div>
             <div className="space-y-2 text-center sm:text-left min-w-0">
               <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-400/20 text-indigo-200 border border-indigo-400/30">
@@ -434,8 +443,10 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-2 card-hover">
-            <img src="/images/facility-ot-icu.jpg" alt="ICU & Operation Theatre" className="w-full h-48 sm:h-full object-cover" />
+          <div className="group bg-white rounded-3xl border border-slate-200 hover:border-teal-300 overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-2 card-hover animate-box-in">
+            <div className="relative h-52 sm:h-full min-h-[190px] overflow-hidden bg-slate-100">
+              <img src="/images/facility-ot-icu.jpg" alt="ICU & Operation Theatre" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
             <div className="p-5 flex flex-col justify-center">
               <div className="text-xs font-extrabold text-teal-700 uppercase">24x7 OT &amp; ICU</div>
               <h3 className="font-extrabold text-slate-900 text-base mt-1">
@@ -446,8 +457,10 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-2 card-hover">
-            <img src="/images/facility-pharmacy.jpg" alt="Hospital Medical Store" className="w-full h-48 sm:h-full object-cover" />
+          <div className="group bg-white rounded-3xl border border-slate-200 hover:border-emerald-300 overflow-hidden shadow-sm grid grid-cols-1 sm:grid-cols-2 card-hover animate-box-in">
+            <div className="relative h-52 sm:h-full min-h-[190px] overflow-hidden bg-slate-100">
+              <img src="/images/facility-pharmacy.jpg" alt="Hospital Medical Store" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
             <div className="p-5 flex flex-col justify-center">
               <div className="text-xs font-extrabold text-emerald-700 uppercase">In-House Pharmacy</div>
               <h3 className="font-extrabold text-slate-900 text-base mt-1">
@@ -483,16 +496,19 @@ export default function HomePage() {
             <button
               key={src}
               type="button"
+              style={{ animationDelay: `${idx * 65}ms` }}
               onClick={() => setLightboxIdx(idx)}
-              className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm hover:shadow-xl transition"
+              className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 hover:border-teal-400 bg-slate-100 shadow-sm box-animate animate-box-in"
             >
               <img
                 src={src}
                 alt={`Shivalik Hospital Opening Photo ${idx + 1}`}
-                className="w-full h-full object-cover object-top group-hover:scale-110 transition duration-500"
+                className="w-full h-full object-cover object-top group-hover:scale-110 transition duration-500 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-2.5">
-                <span className="text-[11px] font-bold text-white">Opening #{idx + 1}</span>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-2.5">
+                <span className="text-[11px] font-bold text-white translate-y-1 group-hover:translate-y-0 transition-transform">
+                  Opening #{idx + 1}
+                </span>
               </div>
             </button>
           ))}

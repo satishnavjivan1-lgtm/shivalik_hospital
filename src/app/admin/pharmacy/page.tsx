@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Pill, Plus, ShoppingCart } from 'lucide-react';
 
 export default function AdminPharmacyPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: medicines = [] } = useQuery({ queryKey: ['admin-meds'], queryFn: () => apiFetch('/admin/medicines') });
   const { data: sales = [] } = useQuery({ queryKey: ['admin-med-sales'], queryFn: () => apiFetch('/admin/pharmacy-sales') });
 
@@ -16,29 +18,43 @@ export default function AdminPharmacyPage() {
 
   async function addMedicine(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/medicines', { method: 'POST', body: JSON.stringify(medForm) });
-    setMedForm({ name: '', batchNo: '', expiryDate: '2027-12-31', stockQty: '50', minStockQty: '20', purchasePrice: '50', salePrice: '80' });
-    qc.invalidateQueries({ queryKey: ['admin-meds'] });
+    try {
+      await apiFetch('/admin/medicines', { method: 'POST', body: JSON.stringify(medForm) });
+      toast.success('Medicine Stock Added', `${medForm.name} (${medForm.stockQty} units) saved.`);
+      setMedForm({ name: '', batchNo: '', expiryDate: '2027-12-31', stockQty: '50', minStockQty: '20', purchasePrice: '50', salePrice: '80' });
+      qc.invalidateQueries({ queryKey: ['admin-meds'] });
+    } catch (err: any) {
+      toast.error('Medicine Save Failed', err.message || 'Check batch & numeric fields');
+    }
   }
 
   async function createSale(e: React.FormEvent) {
     e.preventDefault();
     setMsg('');
-    if (!saleForm.medicineId) return;
-    await apiFetch('/admin/pharmacy-sales', {
-      method: 'POST',
-      body: JSON.stringify({
-        patientName: saleForm.patientName,
-        phone: saleForm.phone,
-        paymentMode: saleForm.paymentMode,
-        items: [{ medicineId: Number(saleForm.medicineId), qty: Number(saleForm.qty) }],
-      }),
-    });
-    setMsg('Medical Bill created! Stock deducted & Accounts + Stats updated automatically.');
-    setSaleForm({ patientName: '', phone: '', paymentMode: 'CASH', medicineId: '', qty: '1' });
-    qc.invalidateQueries({ queryKey: ['admin-meds'] });
-    qc.invalidateQueries({ queryKey: ['admin-med-sales'] });
-    qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    if (!saleForm.medicineId) {
+      toast.error('Select Medicine', 'Please choose a medicine before generating bill.');
+      return;
+    }
+    try {
+      const sale: any = await apiFetch('/admin/pharmacy-sales', {
+        method: 'POST',
+        body: JSON.stringify({
+          patientName: saleForm.patientName,
+          phone: saleForm.phone,
+          paymentMode: saleForm.paymentMode,
+          items: [{ medicineId: Number(saleForm.medicineId), qty: Number(saleForm.qty) }],
+        }),
+      });
+      const okMsg = `Bill ${sale?.invoiceNo || ''} created! Stock deducted & Accounts + Stats updated automatically.`;
+      setMsg(okMsg);
+      toast.success('Medical Bill Generated', okMsg);
+      setSaleForm({ patientName: '', phone: '', paymentMode: 'CASH', medicineId: '', qty: '1' });
+      qc.invalidateQueries({ queryKey: ['admin-meds'] });
+      qc.invalidateQueries({ queryKey: ['admin-med-sales'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    } catch (err: any) {
+      toast.error('Pharmacy Billing Failed', err.message || 'Check available stock');
+    }
   }
 
   return (

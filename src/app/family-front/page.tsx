@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/lib/i18n';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { HeartHandshake, Clock, MapPin, Send, CheckCircle2 } from 'lucide-react';
 
 export default function FamilyFrontPage() {
   const { lang } = useLanguage();
+  const toast = useToast();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
@@ -27,8 +29,14 @@ export default function FamilyFrontPage() {
       setName('');
       setPhone('');
       setMessage('');
+      toast.success(
+        lang === 'gu' ? 'તમારી પૂછપરછ મળી ગઈ છે!' : 'Inquiry Submitted!',
+        lang === 'gu' ? 'અમારો સ્ટાફ ટૂંક સમયમાં તમારો સંપર્ક કરશે.' : 'Hospital staff will reach out to you soon.'
+      );
     } catch (err: any) {
-      setError(err.message || 'Failed to send inquiry');
+      const errMsg = err.message || 'Failed to send inquiry';
+      setError(errMsg);
+      toast.error(lang === 'gu' ? 'પૂછપરછ મોકલી શકાઈ નથી' : 'Could not send inquiry', errMsg);
     } finally {
       setSubmitting(false);
     }

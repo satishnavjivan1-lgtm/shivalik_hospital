@@ -4,10 +4,12 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch, setAdminToken } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Lock, ArrowLeft } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const toast = useToast();
   const [email, setEmail] = useState('admin@shivalik.com');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,9 +25,12 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email, password }),
       });
       setAdminToken(res.token);
+      toast.success('Admin Signed In', 'Welcome to Shivalik Hospital ERP');
       router.push('/admin');
     } catch (err: any) {
-      setError(err.message || 'Login failed');
+      const msg = err.message || 'Login failed';
+      setError(msg);
+      toast.error('Login Failed', msg);
     } finally {
       setLoading(false);
     }

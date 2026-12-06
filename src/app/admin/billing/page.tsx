@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Wallet, Plus, MessageCircle } from 'lucide-react';
 
 export default function AdminBillingPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: bills = [] } = useQuery({ queryKey: ['admin-bills'], queryFn: () => apiFetch('/admin/bills') });
   const { data: patients = [] } = useQuery({ queryKey: ['admin-patients'], queryFn: () => apiFetch('/admin/patients') });
 
@@ -17,23 +19,33 @@ export default function AdminBillingPage() {
 
   async function handleCreateBill(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/bills', { method: 'POST', body: JSON.stringify(billForm) });
-    setBillForm({ patientId: '', consultationFee: '500', operationCharges: '0', roomCharges: '0', labCharges: '0', pharmacyCharges: '0', paidAmount: '500', paymentMode: 'CASH' });
-    qc.invalidateQueries({ queryKey: ['admin-bills'] });
-    qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    try {
+      const bill: any = await apiFetch('/admin/bills', { method: 'POST', body: JSON.stringify(billForm) });
+      setBillForm({ patientId: '', consultationFee: '500', operationCharges: '0', roomCharges: '0', labCharges: '0', pharmacyCharges: '0', paidAmount: '500', paymentMode: 'CASH' });
+      qc.invalidateQueries({ queryKey: ['admin-bills'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+      toast.success('Patient Bill Created', `Bill ${bill?.billNo || ''} generated & Accounts updated.`);
+    } catch (err: any) {
+      toast.error('Billing Failed', err.message || 'Check patient selection and amounts');
+    }
   }
 
   async function handleRecover(e: React.FormEvent) {
     e.preventDefault();
     if (!recoverTarget) return;
-    await apiFetch(`/admin/bills/${recoverTarget.id}/recover`, {
-      method: 'POST',
-      body: JSON.stringify({ amount: Number(recoverAmt), paymentMode: recoverMode }),
-    });
-    setRecoverTarget(null);
-    setRecoverAmt('');
-    qc.invalidateQueries({ queryKey: ['admin-bills'] });
-    qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    try {
+      await apiFetch(`/admin/bills/${recoverTarget.id}/recover`, {
+        method: 'POST',
+        body: JSON.stringify({ amount: Number(recoverAmt), paymentMode: recoverMode }),
+      });
+      toast.success('Recovery Recorded', `₹${Number(recoverAmt).toLocaleString('en-IN')} received for ${recoverTarget.billNo}`);
+      setRecoverTarget(null);
+      setRecoverAmt('');
+      qc.invalidateQueries({ queryKey: ['admin-bills'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    } catch (err: any) {
+      toast.error('Recovery Failed', err.message || 'Check recovery amount');
+    }
   }
 
   return (

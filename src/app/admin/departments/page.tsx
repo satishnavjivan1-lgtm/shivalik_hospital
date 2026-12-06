@@ -3,24 +3,37 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Building2, Plus, Trash2 } from 'lucide-react';
 
 export default function AdminDepartmentsPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: departments = [] } = useQuery({ queryKey: ['admin-depts'], queryFn: () => apiFetch('/departments') });
   const [form, setForm] = useState({ slug: '', nameEn: '', nameGu: '', descriptionEn: '', descriptionGu: '', floorLocation: 'Ground Floor' });
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/departments', { method: 'POST', body: JSON.stringify(form) });
-    setForm({ slug: '', nameEn: '', nameGu: '', descriptionEn: '', descriptionGu: '', floorLocation: 'Ground Floor' });
-    qc.invalidateQueries({ queryKey: ['admin-depts'] });
-    qc.invalidateQueries({ queryKey: ['departments'] });
+    try {
+      await apiFetch('/admin/departments', { method: 'POST', body: JSON.stringify(form) });
+      toast.success('Department Added', `${form.nameEn} saved & portal cache updated.`);
+      setForm({ slug: '', nameEn: '', nameGu: '', descriptionEn: '', descriptionGu: '', floorLocation: 'Ground Floor' });
+      qc.invalidateQueries({ queryKey: ['admin-depts'] });
+      qc.invalidateQueries({ queryKey: ['departments'] });
+    } catch (err: any) {
+      toast.error('Could not add department', err.message || 'Check slug/fields');
+    }
   }
 
   async function handleDelete(id: number) {
-    await apiFetch(`/admin/departments/${id}`, { method: 'DELETE' });
-    qc.invalidateQueries({ queryKey: ['admin-depts'] });
+    try {
+      await apiFetch(`/admin/departments/${id}`, { method: 'DELETE' });
+      qc.invalidateQueries({ queryKey: ['admin-depts'] });
+      qc.invalidateQueries({ queryKey: ['departments'] });
+      toast.success('Department Deleted', 'Department removed.');
+    } catch (err: any) {
+      toast.error('Delete Failed', err.message || 'Cannot delete department with linked doctors');
+    }
   }
 
   return (

@@ -50,22 +50,28 @@ export default function FacilitiesPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm card-hover">
+          <div className="group bg-white rounded-3xl border border-slate-200 p-4 shadow-sm box-animate animate-box-in">
             <h3 className="font-bold text-sm text-slate-900 mb-3">
               {lang === 'gu' ? 'ઉપલબ્ધ સારવાર (ICU & ટ્રોમા સેન્ટર)' : 'Available Surgical Treatments'}
             </h3>
-            <img
-              src="/images/icu-trauma-services.png"
-              alt="ICU & Trauma Services"
-              className="w-full rounded-2xl border border-slate-100"
-            />
+            <div className="rounded-2xl overflow-hidden border border-slate-100 bg-slate-50">
+              <img
+                src="/images/icu-trauma-services.png"
+                alt="ICU & Trauma Services"
+                className="w-full h-auto object-contain img-zoom"
+              />
+            </div>
           </div>
-          <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm card-hover space-y-3">
+          <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm box-animate animate-box-in space-y-3">
             <h3 className="font-bold text-sm text-slate-900">
               {lang === 'gu' ? 'OT, ICU અને મેડિકલ સ્ટોર' : 'OT, ICU & Medical Store'}
             </h3>
-            <img src="/images/facility-ot-icu.jpg" alt="OT and ICU" className="w-full h-40 object-cover rounded-2xl" />
-            <img src="/images/facility-pharmacy.jpg" alt="Hospital Medical Store" className="w-full h-40 object-cover rounded-2xl" />
+            <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
+              <img src="/images/facility-ot-icu.jpg" alt="OT and ICU" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
+            <div className="group rounded-2xl overflow-hidden h-44 bg-slate-100 border border-slate-100">
+              <img src="/images/facility-pharmacy.jpg" alt="Hospital Medical Store" className="w-full h-full object-cover object-center img-zoom" />
+            </div>
           </div>
         </div>
       </div>

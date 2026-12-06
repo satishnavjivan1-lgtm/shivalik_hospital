@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { Bell, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 
 export default function AdminNoticesPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: notices = [] } = useQuery({ queryKey: ['admin-notices'], queryFn: () => apiFetch('/notices') });
   const { data: inquiries = [] } = useQuery({ queryKey: ['admin-inq'], queryFn: () => apiFetch('/admin/inquiries') });
 
@@ -14,23 +16,40 @@ export default function AdminNoticesPage() {
 
   async function addNotice(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/notices', { method: 'POST', body: JSON.stringify(form) });
-    setForm({ titleEn: '', titleGu: '', contentEn: '', contentGu: '', category: 'ANNOUNCEMENT', isPinned: false });
-    qc.invalidateQueries({ queryKey: ['admin-notices'] });
-    qc.invalidateQueries({ queryKey: ['notices'] });
+    try {
+      await apiFetch('/admin/notices', { method: 'POST', body: JSON.stringify(form) });
+      toast.success('Notice Published', `${form.titleEn} is now live on the portal.`);
+      setForm({ titleEn: '', titleGu: '', contentEn: '', contentGu: '', category: 'ANNOUNCEMENT', isPinned: false });
+      qc.invalidateQueries({ queryKey: ['admin-notices'] });
+      qc.invalidateQueries({ queryKey: ['notices'] });
+    } catch (err: any) {
+      toast.error('Publish Failed', err.message || 'Could not publish notice');
+    }
   }
 
   async function delNotice(id: number) {
-    await apiFetch(`/admin/notices/${id}`, { method: 'DELETE' });
-    qc.invalidateQueries({ queryKey: ['admin-notices'] });
+    try {
+      await apiFetch(`/admin/notices/${id}`, { method: 'DELETE' });
+      qc.invalidateQueries({ queryKey: ['admin-notices'] });
+      qc.invalidateQueries({ queryKey: ['notices'] });
+      toast.success('Notice Deleted', 'Notice removed from portal.');
+    } catch (err: any) {
+      toast.error('Delete Failed', err.message || 'Try again');
+    }
   }
 
   async function toggleInquiry(inq: any) {
-    await apiFetch(`/admin/inquiries/${inq.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: inq.status === 'PENDING' ? 'RESOLVED' : 'PENDING' }),
-    });
-    qc.invalidateQueries({ queryKey: ['admin-inq'] });
+    try {
+      const nextStatus = inq.status === 'PENDING' ? 'RESOLVED' : 'PENDING';
+      await apiFetch(`/admin/inquiries/${inq.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      qc.invalidateQueries({ queryKey: ['admin-inq'] });
+      toast.success('Inquiry Updated', `${inq.patientOrFamilyName} marked as ${nextStatus}`);
+    } catch (err: any) {
+      toast.error('Update Failed', err.message || 'Try again');
+    }
   }
 
   return (

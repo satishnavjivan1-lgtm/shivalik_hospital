@@ -68,19 +68,22 @@ export default function DoctorsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((doc: any) => (
+          {filtered.map((doc: any, idx: number) => (
             <Link
               key={doc.id}
               href={`/doctors/${doc.id}`}
-              className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between"
+              style={{ animationDelay: `${idx * 70}ms` }}
+              className="group bg-white rounded-3xl border border-slate-200 hover:border-teal-400 p-5 shadow-sm box-animate animate-box-in flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start gap-4">
-                  <img
-                    src={doc.photoUrl || '/images/dr-prakash-dharaviya.jpg'}
-                    alt={doc.nameEn}
-                    className="w-20 h-20 rounded-2xl object-cover object-top border border-slate-200 shrink-0"
-                  />
+                  <div className="w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                    <img
+                      src={doc.photoUrl || '/images/dr-prakash-dharaviya.jpg'}
+                      alt={doc.nameEn}
+                      className="w-full h-full object-cover object-top img-zoom"
+                    />
+                  </div>
                   <div className="min-w-0">
                     <h2 className="font-bold text-slate-900 text-base leading-snug">{pick(doc.nameEn, doc.nameGu)}</h2>
                     <div className="text-xs font-bold text-teal-700 mt-0.5">{doc.qualification}</div>

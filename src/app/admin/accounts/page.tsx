@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { BarChart3, Plus, Trash2 } from 'lucide-react';
 
 export default function AdminAccountsPage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const [typeFilter, setTypeFilter] = useState('');
   const { data: summary } = useQuery({ queryKey: ['acc-summary'], queryFn: () => apiFetch('/admin/accounts/summary') });
   const { data: ledger = [] } = useQuery({
@@ -18,17 +20,28 @@ export default function AdminAccountsPage() {
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/accounts/ledger', { method: 'POST', body: JSON.stringify(form) });
-    setForm({ ...form, amount: '', description: '' });
-    qc.invalidateQueries({ queryKey: ['acc-ledger'] });
-    qc.invalidateQueries({ queryKey: ['acc-summary'] });
-    qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    try {
+      await apiFetch('/admin/accounts/ledger', { method: 'POST', body: JSON.stringify(form) });
+      toast.success('Ledger Entry Saved', `${form.entryType} · ₹${Number(form.amount).toLocaleString('en-IN')} (${form.category})`);
+      setForm({ ...form, amount: '', description: '' });
+      qc.invalidateQueries({ queryKey: ['acc-ledger'] });
+      qc.invalidateQueries({ queryKey: ['acc-summary'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+    } catch (err: any) {
+      toast.error('Entry Failed', err.message || 'Check amount and description');
+    }
   }
 
   async function handleDelete(id: number) {
-    await apiFetch(`/admin/accounts/ledger/${id}`, { method: 'DELETE' });
-    qc.invalidateQueries({ queryKey: ['acc-ledger'] });
-    qc.invalidateQueries({ queryKey: ['acc-summary'] });
+    try {
+      await apiFetch(`/admin/accounts/ledger/${id}`, { method: 'DELETE' });
+      qc.invalidateQueries({ queryKey: ['acc-ledger'] });
+      qc.invalidateQueries({ queryKey: ['acc-summary'] });
+      qc.invalidateQueries({ queryKey: ['admin-overview'] });
+      toast.success('Ledger Entry Deleted', 'Accounts summary recalculated.');
+    } catch (err: any) {
+      toast.error('Delete Failed', err.message || 'Try again');
+    }
   }
 
   return (

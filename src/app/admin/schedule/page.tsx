@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { useToast } from '@/lib/toast';
 import { CalendarDays, Plus, Trash2 } from 'lucide-react';
 
 export default function AdminSchedulePage() {
   const qc = useQueryClient();
+  const toast = useToast();
   const { data: schedules = [] } = useQuery({ queryKey: ['admin-sch'], queryFn: () => apiFetch('/schedule') });
   const { data: depts = [] } = useQuery({ queryKey: ['admin-depts'], queryFn: () => apiFetch('/departments') });
   const { data: docs = [] } = useQuery({ queryKey: ['admin-doctors'], queryFn: () => apiFetch('/doctors') });
@@ -15,14 +17,25 @@ export default function AdminSchedulePage() {
 
   async function addSlot(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/admin/schedule', { method: 'POST', body: JSON.stringify(form) });
-    qc.invalidateQueries({ queryKey: ['admin-sch'] });
-    qc.invalidateQueries({ queryKey: ['schedule'] });
+    try {
+      await apiFetch('/admin/schedule', { method: 'POST', body: JSON.stringify(form) });
+      toast.success('Schedule Slot Added', `${form.dayOfWeek} · ${form.startTime} – ${form.endTime}`);
+      qc.invalidateQueries({ queryKey: ['admin-sch'] });
+      qc.invalidateQueries({ queryKey: ['schedule'] });
+    } catch (err: any) {
+      toast.error('Could not add slot', err.message || 'Select department & doctor');
+    }
   }
 
   async function delSlot(id: number) {
-    await apiFetch(`/admin/schedule/${id}`, { method: 'DELETE' });
-    qc.invalidateQueries({ queryKey: ['admin-sch'] });
+    try {
+      await apiFetch(`/admin/schedule/${id}`, { method: 'DELETE' });
+      qc.invalidateQueries({ queryKey: ['admin-sch'] });
+      qc.invalidateQueries({ queryKey: ['schedule'] });
+      toast.success('Schedule Slot Removed', 'Weekly timetable updated.');
+    } catch (err: any) {
+      toast.error('Delete Failed', err.message || 'Try again');
+    }
   }
 
   return (
