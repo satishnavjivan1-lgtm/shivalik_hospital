@@ -63,8 +63,21 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} Shivalik Hospital Jamkhambhaliya — Family Front &amp; Hospital ERP
+      <div className="border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500 space-y-1">
+        <div>
+          © {new Date().getFullYear()} Shivalik Hospital Jamkhambhaliya — Family Front &amp; Hospital ERP
+        </div>
+        <div className="text-slate-400">
+          {lang === 'gu' ? 'વેબસાઈટ ડિઝાઇન અને ડેવલપમેન્ટ:' : 'Designed & Developed by'}{' '}
+          <a
+            href="https://navjivaninfotech.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-400 hover:text-teal-300 font-semibold underline underline-offset-2 transition-colors"
+          >
+            Navjivan Infotech
+          </a>
+        </div>
       </div>
     </footer>
   );

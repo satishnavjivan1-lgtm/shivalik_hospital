@@ -137,9 +137,9 @@ export default function HomePage() {
 
             <Link
               href="/doctors"
-              className="group rounded-2xl overflow-hidden border border-white/25 bg-white/95 p-2.5 flex items-center gap-2.5 text-slate-900 shadow-lg hover:bg-white hover:border-teal-300 box-animate"
+              className="group rounded-2xl overflow-hidden border border-white/25 bg-white/95 p-2 sm:p-2.5 flex items-center gap-2 sm:gap-2.5 text-slate-900 shadow-lg hover:bg-white hover:border-teal-300 box-animate"
             >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 border border-teal-200 bg-slate-100">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 border border-teal-200 bg-slate-100">
                 <img
                   src="/images/dr-prakash-dharaviya.jpg"
                   alt="Dr. Prakash K. Dharaviya"
@@ -147,18 +147,18 @@ export default function HomePage() {
                 />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold truncate group-hover:text-teal-700 transition-colors">
+                <div className="text-[11px] sm:text-xs font-extrabold leading-tight sm:truncate group-hover:text-teal-700 transition-colors">
                   {lang === 'gu' ? 'ડૉ. પ્રકાશ ધારવિયા' : 'Dr. Prakash Dharaviya'}
                 </div>
-                <div className="text-[10px] text-teal-700 font-bold truncate">MBBS, M.S., FMAS, FIAGES</div>
+                <div className="text-[10px] text-teal-700 font-bold truncate mt-0.5">MBBS, M.S., FMAS, FIAGES</div>
               </div>
             </Link>
 
             <Link
               href="/doctors"
-              className="group rounded-2xl overflow-hidden border border-white/25 bg-white/95 p-2.5 flex items-center gap-2.5 text-slate-900 shadow-lg hover:bg-white hover:border-indigo-300 box-animate"
+              className="group rounded-2xl overflow-hidden border border-white/25 bg-white/95 p-2 sm:p-2.5 flex items-center gap-2 sm:gap-2.5 text-slate-900 shadow-lg hover:bg-white hover:border-indigo-300 box-animate"
             >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 border border-indigo-200 bg-slate-100">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden shrink-0 border border-indigo-200 bg-slate-100">
                 <img
                   src="/images/dr-vanita-dharaviya.jpg"
                   alt="Dr. Vanita P. Dharaviya"
@@ -166,10 +166,10 @@ export default function HomePage() {
                 />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold truncate group-hover:text-indigo-700 transition-colors">
+                <div className="text-[11px] sm:text-xs font-extrabold leading-tight sm:truncate group-hover:text-indigo-700 transition-colors">
                   {lang === 'gu' ? 'ડૉ. વનિતા પી. ધારવિયા' : 'Dr. Vanita P. Dharaviya'}
                 </div>
-                <div className="text-[10px] text-teal-700 font-bold truncate">MBBS, M.D., FIPM, Anaesthesia</div>
+                <div className="text-[10px] text-teal-700 font-bold truncate mt-0.5">MBBS, M.D., FIPM, Anaesthesia</div>
               </div>
             </Link>
           </div>

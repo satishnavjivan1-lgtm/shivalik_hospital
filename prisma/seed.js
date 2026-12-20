@@ -113,7 +113,7 @@ async function main() {
 
   // 5. Doctors
   const existingDocCount = await prisma.doctor.count();
-  let drPrakash, drVanita, drMehta;
+  let drPrakash, drVanita;
   if (existingDocCount === 0) {
     drPrakash = await prisma.doctor.create({
       data: {
@@ -145,26 +145,10 @@ async function main() {
         departmentId: depts['icu-trauma-emergency'].id,
       },
     });
-    drMehta = await prisma.doctor.create({
-      data: {
-        nameEn: 'Dr. Rajesh V. Mehta',
-        nameGu: 'ડૉ. રાજેશ વી. મહેતા',
-        qualification: 'MBBS, MD (General Medicine)',
-        specializationEn: 'Consultant Physician & General Medical Care',
-        specializationGu: 'જનરલ ફિઝિશિયન અને મેડિકલ કેર નિષ્ણાત',
-        experienceYears: 11,
-        bioEn: 'Leads general medical care, diabetes management, cardiac stabilization and acute infectious disease treatment.',
-        bioGu: 'ડાયાબિટીસ, બ્લડ પ્રેશર અને જનરલ મેડિકલ સારવારના નિષ્ણાત.',
-        photoUrl: '/images/dr-rajesh-mehta.jpg',
-        isOnDuty: true,
-        departmentId: depts['general-medicine-opd'].id,
-      },
-    });
   } else {
     const docs = await prisma.doctor.findMany();
     drPrakash = docs[0];
     drVanita = docs[1] || docs[0];
-    drMehta = docs[2] || docs[0];
   }
 
   // 6. Facilities
@@ -285,7 +269,7 @@ async function main() {
             notesEn: 'Evening General Medicine & Post-Op Follow-up',
             notesGu: 'સાંજની જનરલ મેડિસિન OPD અને ફોલો-અપ',
             departmentId: depts['general-medicine-opd'].id,
-            doctorId: drMehta.id,
+            doctorId: drPrakash.id,
           }
         );
       }
